@@ -81,7 +81,7 @@ How the files connect inside one work cycle (when a task is done, go back to `do
 git clone https://github.com/Mefamex/mfmx-project-conventions.git
 
 # 2. Copy the root templates into your project root
-cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example,Makefile,.gitignore} ./myproject/
+cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example,Makefile,.gitignore,.gitattributes} ./myproject/
 
 # 3. Copy the working documents (including the rule documents) under docs/
 mkdir -p ./myproject/docs/ASKED
@@ -112,7 +112,7 @@ Then:
 Give your AI agent this prompt:
 
 ```text
-Review every file and rule in the https://github.com/Mefamex/mfmx-project-conventions repository. Analyze my current project, then create the template files adapted to my project's stack and context (at the root: CHANGELOG.md, config.example.yaml, .env.example, Makefile, .gitignore; under docs/: TODO.md, ASK.md, NOTES.md, NOTES.local.example.md, STRUCTURE.md, TODO.DONE.md, ASKED/_SABLON.md; if the project has 4 or more features, also features/README.md and features/_SABLON.md). Write the generated files in English (or in the language I use with you). Use the rule documents in docs/standards/ (GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md, PRE_PUSH_CHECKLIST.md, README.STANDARDS.md) as your reference. First show me the list of missing files and get my approval; when you are done, show me the output of `make` and `make verify`. Follow these rules in every step from now on.
+Review every file and rule in the https://github.com/Mefamex/mfmx-project-conventions repository. Analyze my current project, then create the template files adapted to my project's stack and context (at the root: CHANGELOG.md, config.example.yaml, .env.example, Makefile, .gitignore, .gitattributes; under docs/: TODO.md, ASK.md, NOTES.md, NOTES.local.example.md, STRUCTURE.md, TODO.DONE.md, ASKED/_SABLON.md; if the project has 4 or more features, also features/README.md and features/_SABLON.md). Write the generated files in English (or in the language I use with you). Use the rule documents in docs/standards/ (GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md, PRE_PUSH_CHECKLIST.md, README.STANDARDS.md) as your reference. First show me the list of missing files and get my approval; when you are done, show me the output of `make` and `make verify`. Follow these rules in every step from now on.
 ```
 
 ---

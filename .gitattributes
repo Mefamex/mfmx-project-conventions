@@ -1,0 +1,84 @@
+# =============================================================================
+# [Proje Adı] — .gitattributes şablonu
+#
+# Çapraz platform satır sonu (EOL) tutarlılığı, binary koruması ve paralel
+# çalışmada log birleştirme ayarları.
+#
+# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# =============================================================================
+
+# --- 1. Varsayılan (Baseline) ---
+# Index'te ve çalışma ağacında deterministik LF (Linux CI, Docker, shell uyumu).
+# Windows-native dosyalar aşağıda ayrıca CRLF olarak ezilir.
+* text=auto eol=lf
+
+# Git ve editör meta dosyaları
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+.editorconfig  text eol=lf
+
+# --- 2. LF Zorunlu (CRLF bunları kırar) ---
+Makefile       text eol=lf
+makefile       text eol=lf
+GNUmakefile    text eol=lf
+*.mk           text eol=lf
+
+*.sh           text eol=lf
+*.bash         text eol=lf
+*.zsh          text eol=lf
+
+Dockerfile     text eol=lf
+*.dockerfile   text eol=lf
+*.service      text eol=lf
+*.timer        text eol=lf
+
+# --- 3. CRLF Zorunlu (Windows-native dosyalar) ---
+*.bat          text eol=crlf
+*.cmd          text eol=crlf
+*.ps1          text eol=crlf
+*.sln          text eol=crlf
+*.vcxproj      text eol=crlf
+
+# --- 4. Binary Dosyalar (EOL dönüşümü, metin diff ve merge devre dışı) ---
+*.png          binary
+*.jpg          binary
+*.jpeg         binary
+*.gif          binary
+*.ico          binary
+*.webp         binary
+*.pdf          binary
+*.zip          binary
+*.gz           binary
+*.7z           binary
+*.tar          binary
+*.woff         binary
+*.woff2        binary
+*.ttf          binary
+*.otf          binary
+*.mp4          binary
+*.mp3          binary
+*.exe          binary
+*.dll          binary
+*.so           binary
+*.dylib        binary
+*.jar          binary
+*.pyc          binary
+
+# --- 5. EOL'e Duyarlı Metin Dosyaları (Dönüştürme) ---
+*.patch        -text
+*.diff         -text
+
+# --- 6. Paralel Çalışma (merge=union) ---
+# Yalnızca ekleme yapılan (append-only) düz metin loglarında yerel merge/rebase
+# çakışmalarını azaltır. Bilinen 3 sınır (doğrulanmış):
+#   1) GitHub PR "Merge" butonu ve merge queue merge=union'ı ÇALIŞTIRMAZ; yalnızca
+#      yerel `git merge` / `git rebase` kullanır ve dosya hedef dalda bulunmalıdır.
+#   2) Ters kronolojik sırayı ve bloklar arası boş satır / `---` ayırıcısını
+#      garanti etmez; birleştirme sonrası dosya gözden geçirilmelidir.
+#   3) Aynı satır iki dalda düzenlenirse sessizce çoğaltır. Kod, JSON, YAML veya
+#      lockfile (package-lock.json, Cargo.lock vb.) için ASLA kullanılmaz.
+docs/TODO.DONE.md merge=union
+
+# CHANGELOG.md elle düzenleniyorsa açılabilir; semantic-release / release-please
+# gibi otomatik bir release aracı kullanıyorsanız kapalı bırakın:
+# CHANGELOG.md merge=union

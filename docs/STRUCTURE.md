@@ -43,6 +43,7 @@
 - .env.example                     # Ortam değişkeni şablonu; gerçek .env repoya girmez
 - .env                             # (repoda yok) Gerçek ortam değişkenleri ve secret'lar; make install oluşturur
 - Makefile                         # install, run, verify, clean... (make = yardım menüsü)
+- .gitattributes                   # Çapraz platform satır sonu (EOL), binary koruması ve merge=union
 - ...                              # LICENSE, .gitignore
 - .github/
     - workflows/

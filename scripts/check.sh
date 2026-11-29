@@ -116,12 +116,17 @@ echo '| [Dizinsiz](./dizinsiz-ozellik.md) | Deneme | Aktif | Yok |' >> "$T/READM
 if [ -z "$(features_unlisted "$T")" ]; then ok "dizine eklenen özellik dosyası kabul ediliyor"; else ko "dizindeki özellik dosyası reddedildi"; fi
 if git check-ignore -q docs/features/ornek.local.md && ! git check-ignore -q docs/features/ornek.md; then ok ".gitignore: özellik .local.md gizli, .md izlenir"; else ko ".gitignore özellik dosyalarını yanlış ele alıyor"; fi
 
-echo "== 7. Şablon notu, geçmiş, etiketler"
+echo "== 7. Şablon notu, .gitattributes, geçmiş, etiketler"
 miss=""
-for f in CHANGELOG.md config.example.yaml .env.example .gitignore Makefile docs/*.md docs/ASKED/_SABLON.md docs/features/README.md docs/features/_SABLON.md docs/standards/*.md; do
+for f in CHANGELOG.md config.example.yaml .env.example .gitignore .gitattributes Makefile docs/*.md docs/ASKED/_SABLON.md docs/features/README.md docs/features/_SABLON.md docs/standards/*.md; do
     grep -q 'Şablon: https' "$f" || miss="$miss $f"
 done
 if [ -z "$miss" ]; then ok "şablon notu tüm şablonlarda"; else ko "şablon notu eksik:$miss"; fi
+if git check-attr merge -- docs/TODO.DONE.md | grep -q 'merge: union' && git check-attr eol -- Makefile | grep -q 'eol: lf'; then
+    ok ".gitattributes kuralları etkin (merge=union, Makefile eol=lf)"
+else
+    ko ".gitattributes kuralları beklenen çıktıyı vermedi"
+fi
 leak="$(git log --all --name-only --format= | grep -E '\.local(\.|$)' | grep -v '\.example\.' || true)"
 if [ -z "$leak" ]; then ok "geçmişte gizli (*.local) dosya yok"; else ko "geçmişte gizli dosya: $leak"; fi
 light=""
