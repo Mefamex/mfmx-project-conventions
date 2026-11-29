@@ -54,7 +54,7 @@ Dosyaların bir iş döngüsü içinde birbirine bağlanışı (iş bitince sır
 - **Zorunlu:** Git, GNU Make, Bash.
 - **İsteğe bağlı:** [gitleaks](https://github.com/gitleaks/gitleaks) (secret taraması), projenizin linter / formatter araçları.
 - **Dayandığı standartlar:**
-  - Conventional Commits v1.0.0 (`add` / `update` tipleriyle genişletilmiş)
+  - Conventional Commits v1.0.0 (`@commitlint/config-conventional` uyumlu)
   - Atomik commit ilkesi: refaktör ile özellik / düzeltme ayrı commitlenir
   - Keep a Changelog + kanıt şartı (çalıştırılan test ve exit code)
   - Self-documenting Makefile: tek başına `make` hizalı yardım menüsü basar

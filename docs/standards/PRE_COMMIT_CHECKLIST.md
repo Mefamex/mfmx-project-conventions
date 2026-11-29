@@ -53,7 +53,7 @@
 *[GIT_STANDARDS.md](./GIT_STANDARDS.md) kurallarına tam uyum:*
 
 - [ ] **Standart Format:** `<type>(<scope>): <açıklama>` sözdizimi kullanıldı.
-- [ ] **Kabul Edilen Tip:** `feat`, `fix`, `add`, `update`, `refactor`, `perf`, `docs`, `test`, `chore`, `build` tiplerinden biri seçildi.
+- [ ] **Kabul Edilen Tip:** `feat`, `fix`, `perf`, `revert`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` tiplerinden biri seçildi (`add` / `update` gibi standart dışı tipler kullanılmaz).
 - [ ] **Emir Kipi ve Küçük Harf:** "added", "fixed" yerine "add", "fix" kullanıldı; tip ve kapsam küçük harfle yazıldı.
 - [ ] **Noktasız Bitiş ve Karakter Sınırı:** Başlık satırının sonuna nokta konmadı; 72 karakter sınırı aşılmadı.
 - [ ] **Tembel Mesaj Yasak:** Tipsiz ve tek kelimelik "wip", "update", "fixes", "changes" gibi muğlak commit başlıkları kullanılmadı.

@@ -64,7 +64,7 @@ How the files connect inside one work cycle (when a task is done, go back to `do
 - **Required:** Git, GNU Make, Bash.
 - **Optional:** [gitleaks](https://github.com/gitleaks/gitleaks) (secret scanning), your project's own linters / formatters.
 - **Built on these standards:**
-  - Conventional Commits v1.0.0 (extended with `add` / `update` types)
+  - Conventional Commits v1.0.0 (`@commitlint/config-conventional` compatible)
   - Atomic commits: refactors are committed separately from features / fixes
   - Keep a Changelog, plus an evidence rule (the test that was run and its exit code)
   - Self-documenting Makefile: plain `make` prints an aligned help menu

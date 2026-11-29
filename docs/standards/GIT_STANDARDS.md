@@ -28,11 +28,10 @@ Standart sözdizimi:
 
 ### Örnekler:
 - `feat(auth): add multi-factor authentication support`
-- `add(templates): add env example file for local setup`
-- `update(readme): update installation steps for uv`
 - `fix(scanner): resolve timeout deadlock in dns thread pool`
+- `chore(templates): add env example file for local setup`
+- `docs(readme): update installation steps for uv`
 - `refactor(makefile): extract markdown tree generation into external script`
-- `docs(readme): add cli usage flags and quick start examples`
 - `perf(query): cache metadata lookups to reduce response latency`
 - `chore(deps): update vite and react dependencies to latest patch`
 - `test(pipeline): add mock verification tests for failure recovery`
@@ -41,18 +40,25 @@ Standart sözdizimi:
 
 ## 3. Kabul Edilen `type` Değerleri
 
+`@commitlint/config-conventional` (Angular) ile tam uyumlu 11 standart tip:
+
 | Type | Kategori | Kullanım Alanı | SemVer |
 | :--- | :--- | :--- | :--- |
-| `feat` | Yeni Özellik | Yeni bir yetenek veya modül eklenmesi | MINOR |
+| `feat` | Yeni Özellik | Kullanıcıya yeni bir yetenek veya modül eklenmesi | MINOR |
 | `fix` | Hata Giderme | Bug, kilitlenme, deadlock veya beklenmeyen davranış çözümü | PATCH |
-| `add` | Ekleme | Yeni dosya, şablon, belge, script veya varlık (asset) eklenmesi | MINOR |
-| `update` | Güncelleme | Mevcut dosya, içerik veya ayarın davranışı bozmadan güncellenmesi | PATCH |
+| `perf` | Performans | Çalışma hızını artıran veya kaynak tüketimini düşüren optimizasyon | PATCH* |
+| `revert` | Geri Alma | Önceki bir commit'i geri alma (gövdede `This reverts commit <hash>.`) | PATCH* |
+| `docs` | Dokümantasyon | README, şablon belgesi, inline docstring veya kılavuz güncellemeleri | - |
+| `style` | Biçimlendirme | Kodun anlamını değiştirmeyen boşluk, girinti, noktalama düzeni | - |
 | `refactor` | Yeniden Yapılanma | Davranışı değiştirmeden mimari ve kod temizliği | - |
-| `perf` | Performans | Çalışma hızını artıran veya kaynak tüketimini düşüren optimizasyon | - |
-| `docs` | Dokümantasyon | README, inline docstring veya kılavuz güncellemeleri | - |
 | `test` | Test | Birim/entegrasyon testi eklenmesi veya düzeltilmesi | - |
-| `chore` | Bakım | `.gitignore`, bağımlılık güncellemeleri, araç ayarları | - |
-| `build` | Derleme | Paket yöneticisi (pnpm, cargo, make) veya build sistemi revizyonları | - |
+| `build` | Derleme | Paket yöneticisi (pnpm, cargo, make), build sistemi veya dış bağımlılıklar | - |
+| `ci` | Sürekli Entegrasyon | GitHub Actions, CI yapılandırması ve otomasyon betikleri | - |
+| `chore` | Bakım | Kaynak kod ve test dışındaki bakım işleri (`.gitignore`, şablon, araç ayarı) | - |
+
+*\* Conventional Commits v1.0.0 çekirdeği yalnızca `feat` (MINOR), `fix` (PATCH) ve `!` / `BREAKING CHANGE` (MAJOR) tanımlar. `perf` ve `revert` ise `semantic-release` ve `release-please` varsayılan kurallarında PATCH olarak değerlendirilir.*
+
+> **Neden `add` / `update` yok?** Bu tipler `commitlint` varsayılanında commit'i reddeder, `release-please` changelog'undan düşer ve `git-cliff`'te `Other` grubuna atılır. Yeni dosya/şablon için `chore` veya `docs`, yeni yetenek için `feat`, davranış düzeltmesi için `fix` kullanılır.
 
 ---
 
@@ -62,8 +68,7 @@ Standart sözdizimi:
 - **Küçük Harf (Lowercase):** `<type>` ve `<scope>` daima küçük harfle başlar.
 - **Noktasız Bitiş:** Başlık satırının sonuna nokta (`.`) konmaz.
 - **Uzunluk Sınırı:** Başlık 72 karakteri geçmemelidir (terminal okunabilirliği).
-- **Netlik:** Tip ve açıklaması olmayan tek kelimelik mesajlar (*"wip"*, *"fixes"*, *"update"*, *"commit"*) **kesinlikle yasaktır**. `update(readme): ...` gibi tip olarak kullanımı serbesttir.
-- **`feat` mi `add` mi?** Çalışan koda yeni bir yetenek kazandırılıyorsa `feat`; yeni bir dosya, belge veya şablon ekleniyorsa `add`.
+- **Netlik:** Tip ve açıklaması olmayan tek kelimelik mesajlar (*"wip"*, *"fixes"*, *"update"*, *"commit"*) **kesinlikle yasaktır**.
 
 ---
 
@@ -104,7 +109,7 @@ Geriye dönük uyumsuzluklarda:
 ## 8. Sürümleme ve Release (Semantic Versioning)
 
 - **Etiket Biçimi:** `vMAJOR.MINOR.PATCH` (örn. `v1.2.0`), annotated tag olarak atılır: `git tag -a v1.2.0 -m "v1.2.0"`.
-- **Hangi Sayı Artar:** Kırıcı değişiklik (`!` / `BREAKING CHANGE`) → MAJOR; `feat` veya `add` → MINOR; yalnızca `fix` / `update` → PATCH.
+- **Hangi Sayı Artar:** Kırıcı değişiklik (`!` / `BREAKING CHANGE`) → MAJOR; `feat` → MINOR; `fix` (ve `semantic-release` / `release-please` varsayılanında `perf` / `revert`) → PATCH.
 - **CHANGELOG ile Bağ:** Sürüm çıkınca `CHANGELOG.md`'deki ilgili kaydın başlığına sürüm eklenir (`## YYYY-MM-DD | v1.2.0 | başlık`); GitHub release notu bu kaydın maddeleridir.
 - **Ne Zaman Release:** Her commit release değildir. Kullanıcıyı etkileyen bir grup değişiklik tamamlanıp doğrulandığında çıkılır.
 - **İzne Tabi:** Etiket ve release push ile aynı kurala tabidir; açık kullanıcı onayı olmadan yayınlanmaz.
@@ -115,8 +120,8 @@ Geriye dönük uyumsuzluklarda:
 
 Tek kişilik projede onaylı `main` push serbesttir; ekip projelerinde ve takip edilmesi istenen her değişiklikte dal + PR kullanılır.
 
-- **Dal Adı:** `<type>/<kısa-açıklama>` biçiminde, commit tipiyle aynı önek: `feat/`, `fix/`, `add/`, `update/`, `docs/`, `refactor/`, `chore/`. Yalnızca küçük harf, rakam ve tire; boşluk, alt çizgi ve Türkçe karakter yok. Örn. `fix/make-install-missing-template`.
-- **Bir Dal = Bir Konu:** İlgisiz değişiklikler aynı dala ve aynı PR'a girmez. Düzeltmeler (`fix/`) ile yeni özellikler (`feat/`, `add/`) ayrı PR'lardır.
+- **Dal Adı:** `<önek>/<kısa-açıklama>` biçiminde: `feat/`, `fix/`, `docs/`, `refactor/`, `chore/`, `test/`, `ci/`, `build/`. Yalnızca küçük harf, rakam ve tire; boşluk, alt çizgi ve Türkçe karakter yok. Örn. `fix/make-install-missing-template`. *(Not: Dal adı insan ve CI okunabilirliği içindir; SemVer ve release araçları dal adına değil commit mesajındaki tipe bakar.)*
+- **Bir Dal = Bir Konu:** İlgisiz değişiklikler aynı dala ve aynı PR'a girmez. Düzeltmeler (`fix/`) ile yeni özellikler (`feat/`) ayrı PR'lardır.
 - **PR Açıklaması:** Üç bölüm içerir: **Ne değişti**, **Neden**, **Doğrulama** (çalıştırılan komutlar ve sonuçları). Gizli notların (`*.local`) içeriği PR metnine yazılmaz.
 - **Birleştirme Yöntemi:** Varsayılan **merge commit**'tir; PR'daki atomik commitleri ve yazar / `Co-authored-by` bilgisini olduğu gibi korur. Squash, commitleri tek commit'e indirip bu bilgiyi kaybettirir; yalnızca dalda dağınık ara commitler varsa ve geliştirici isterse kullanılır.
 - **Birleştikten Sonra:** Dal hem uzakta hem yerelde silinir (`gh pr merge --merge --delete-branch`, ardından `git branch -d <dal>`); ana dal güncellenir (`git pull --ff-only`). Uzun ömürlü yan dal bırakılmaz.
