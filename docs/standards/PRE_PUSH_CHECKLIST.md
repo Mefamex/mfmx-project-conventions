@@ -57,7 +57,7 @@
 *Proje, [MFMX Project Conventions](https://github.com/Mefamex/mfmx-project-conventions) deposunda tanımlanan tüm mimari kurallara ve dosya standartlarına tam uyum sağlamalıdır:*
 
 - [ ] **Merkezi Standart Deposu Denetlendi:** [https://github.com/Mefamex/mfmx-project-conventions](https://github.com/Mefamex/mfmx-project-conventions) deposundaki tüm çekirdek dosya kuralları incelendi; projenin bu kuralların hiçbirini ihlal etmediği teyit edildi.
-- [ ] **TODO & DONE Çapası:** [`TODO.md`](../TODO.md) başındaki Context Anchor (Bağlam Çapası) güncel; tamamlanan görevler doğrulama komutu/test kanıtı (exit code 0) ile [`docs/TODO.DONE.md`](../TODO.DONE.md)'ye ters kronolojik olarak aktarıldı.
+- [ ] **TODO & DONE Çapası:** [`TODO.md`](../TODO.md) başındaki Context Anchor (Bağlam Çapası) güncel; tamamlanan görevler doğrulama komutu/test kanıtı (exit code 0) ile [`docs/TODO.DONE.md`](../TODO.DONE.md)'ye ters kronolojik olarak aktarıldı (15 kaydı geçtiyse eskiler `docs/archive/todo.done/YYYY-MM.md` altına taşındı).
 - [ ] **Mühendislik Belleği (`NOTES.md`):** Karşılaşılan kritik platform tuzakları, ölçülmüş sistem limitleri veya elenen alternatifler [`NOTES.md`](../NOTES.md) içine diske sabitlendi.
 - [ ] **Soru ve Karar Kuyruğu (`ASK.md`):** Açık mimari ikilemler veya ajanın otonom aldığı tercihler (`Kendi Kararım`) [`ASK.md`](../ASK.md) dosyasına gerekçeleriyle kaydedildi; tahminle koda girilmedi. Cevaplanan sorular `docs/ASKED/<konu>.md` dosyasına işlendi, Karara Bağlananlar listesi güncel ve cevaplananlar `ASK.md`'den kaldırıldı.
 - [ ] **Gizli Notlar (`docs/NOTES.local.md`):** Dosya commit'lenmedi; içeriği izlenen hiçbir dosyaya, commit mesajına, PR açıklamasına veya CHANGELOG'a taşınmadı / özetlenmedi.

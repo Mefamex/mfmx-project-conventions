@@ -5,7 +5,8 @@
 > 2. **Kanıt Şartı:** Her kayıtta yapılan işlemle birlikte **çalıştırılan test/komut ve sonucu** (exit code 0, test sayısı, ekran/log çıktısı) yer almalıdır.  
 > 3. **TODO.md Eşzamanlılığı:** Buraya eklenen iş, [`TODO.md`](./TODO.md) listesinden **kaldırılır** (işaretlenip bırakılmaz).  
 > 4. **Zaman Damgası:** `YYYY-MM-DD HH:MM` biçiminde yerel saat kullanılır; farklı saat dilimlerinde çalışılıyorsa ofset eklenir (örn. `2026-11-10 14:30 +03:00`).  
-> 5. **Tek Dosya, Arşiv Yok:** Bu dosya bölünmez ve arşive taşınmaz; projenin "neler yapıldı" haritasıdır. En yeni kayıt en üstte olduğu için uzaması okumayı bozmaz.
+> 5. **Kayan Pencere (Rolling Window):** Oturum başı okuma maliyetini (token/dikkat) sabit tutmak için bu dosya yalnızca son **10–15 tamamlanan işi** tutar. 15 kaydı geçtiğinde (veya yeni aya geçildiğinde) en eski kayıtlar zaman damgasına göre `docs/archive/todo.done/YYYY-MM.md` dosyasına (örn. `2026-11.md`) taşınır; arşiv dosyası içinde de en yeni kayıt en üsttedir.  
+> 6. **Arşiv Okuma Kuralı:** Ajan oturum başında `docs/archive/` klasörünü **okumaz**; yalnızca eski bir değişikliğe takıldığında `grep` ile ilgili ay dosyasına bakar.
 
 <!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
 

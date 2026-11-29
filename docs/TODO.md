@@ -13,7 +13,7 @@
 - **Tahmin Yasak:** Varsayımla koda girme; açık kararları `ASK.md` veya `NOTES.md`'ye yönlendir.
 - **Gizli Notlar:** `docs/NOTES.local.md` varsa oturum başında tam yoluyla oku (arama araçları onu göstermez). Bir özellik üzerinde çalışırken o özelliğin `docs/features/<ozellik>.local.md` dosyası varsa onu da tam yoluyla oku. İçeriğini izlenen dosyalara, commit / PR metnine veya CHANGELOG'a asla taşıma.
 - **Kırmızı Çizgiler:** `sudo`, veri silme (`rm`), kontrolsüz refaktör veya `git push` izinsiz çalıştırılamaz. Silme için onaylı yol `Makefile`'daki `clean` / `remove` hedefleridir.
-- **Arşivleme Kuralı:** Biten madde `TODO.md`'den çıkarılır; zaman damgası ve test kanıtıyla [`docs/TODO.DONE.md`](./TODO.DONE.md)'nin en üstüne eklenir.
+- **Arşivleme Kuralı:** Biten madde `TODO.md`'den çıkarılır; zaman damgası ve test kanıtıyla [`docs/TODO.DONE.md`](./TODO.DONE.md)'nin en üstüne eklenir. `TODO.DONE.md` 15 kaydı geçtiğinde en eski kayıtlar `docs/archive/todo.done/YYYY-MM.md` altına taşınır (ajan arşivi oturum başında okumaz, gerekince `grep` ile bakar).
 - **Doğrulama Şartı:** `build`, `test`, `lint` veya canlı çalışma kanıtı (exit code 0) sunulmadan görev tamamlanamaz.
 - **Hızlı Girişi Önce İşle:** Oturum başında "Geliştirici Hızlı Girişi" boş değilse, başka işe geçmeden önce her maddeyi işle:
   1. Aciliyet ve Önem boşsa kendin değerlendir; emin değilsen `ASK.md`'ye soru aç ve madde orada beklesin.

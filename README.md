@@ -179,8 +179,8 @@ Files and folders in the root directory. For a map of all folders and important 
     - [`ASK.md`](./docs/ASK.md) — Open questions, "My Own Decision" records awaiting approval, and the Decided gate at the end.
     - [`NOTES.md`](./docs/NOTES.md) — Technical memory: why decisions were made, rejected paths, measured limits.
     - [`NOTES.local.example.md`](./docs/NOTES.local.example.md) — Private notes template; the real `docs/NOTES.local.md` never enters the repo.
-    - [`STRUCTURE.md`](./docs/STRUCTURE.md) — Map of all folders and important files.
-    - [`TODO.DONE.md`](./docs/TODO.DONE.md) — Evidence-backed map of finished work (newest first).
+    - [`STRUCTURE.md`](./docs/STRUCTURE.md) — Map of top-level folders and key entry points (kept short so it does not rot).
+    - [`TODO.DONE.md`](./docs/TODO.DONE.md) — Evidence-backed map of recent finished work (rolling window of last 10–15 items; older entries archived in `docs/archive/todo.done/YYYY-MM.md`).
     - [`ASKED/`](./docs/ASKED/) — Permanent, per-topic decision records of answered questions; template: [`_SABLON.md`](./docs/ASKED/_SABLON.md).
     - [`features/`](./docs/features/) — (Optional) Per-feature current-state documents; index: [`README.md`](./docs/features/README.md), template: [`_SABLON.md`](./docs/features/_SABLON.md).
     - [`standards/`](./docs/standards/) — How to work: Git standards, commit / push checklists, README standard.

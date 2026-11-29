@@ -165,8 +165,8 @@ Ana dizindeki dosya ve klasörler. Tüm klasörlerin ve önemli dosyaların hari
     - [`ASK.md`](./docs/ASK.md) — Açık sorular, onay bekleyen "Kendi Kararım" kayıtları ve sonda Karara Bağlananlar kapısı.
     - [`NOTES.md`](./docs/NOTES.md) — Teknik bellek: kararların nedeni, elenen yollar, ölçülmüş sınırlar.
     - [`NOTES.local.example.md`](./docs/NOTES.local.example.md) — Gizli notlar şablonu; gerçek `docs/NOTES.local.md` repoya girmez.
-    - [`STRUCTURE.md`](./docs/STRUCTURE.md) — Tüm klasörlerin ve önemli dosyaların haritası.
-    - [`TODO.DONE.md`](./docs/TODO.DONE.md) — Yapılan işlerin kanıtlı haritası (en yeni en üstte).
+    - [`STRUCTURE.md`](./docs/STRUCTURE.md) — Ana klasör sınırları ve kritik giriş noktaları haritası (çürümemesi için kısa tutulur).
+    - [`TODO.DONE.md`](./docs/TODO.DONE.md) — Son tamamlanan işlerin kanıtlı haritası (kayan pencere: son 10–15 iş; eskiler `docs/archive/todo.done/YYYY-MM.md` altında).
     - [`ASKED/`](./docs/ASKED/) — Cevaplanmış soruların konu bazlı kalıcı karar kayıtları; şablon: [`_SABLON.md`](./docs/ASKED/_SABLON.md).
     - [`features/`](./docs/features/) — (İsteğe bağlı) Özellik başına bugünkü hâl belgeleri; dizin: [`README.md`](./docs/features/README.md), şablon: [`_SABLON.md`](./docs/features/_SABLON.md).
     - [`standards/`](./docs/standards/) — Nasıl çalışılır: Git standartları, commit / push kontrol listeleri, README standardı.

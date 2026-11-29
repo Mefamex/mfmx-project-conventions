@@ -3,13 +3,13 @@
 > **Amaç:** "Aradığım şey nerede?" ve "Baktığım şey ne işe yarıyor?" sorularını cevaplar. Projeyi kodlamaya veya devam ettirmeye başlayan kişi (insan ya da AI ajanı) önce buraya bakar.  
 > **Zorunluluk:** Her projede bulunur; README yalnızca ana dizini anlatır ve buraya atıf yapar.
 
-> **Yazım Kuralları:**  
-> 1. **Her Klasör Yazılır:** Üretilen veya `.gitignore`'daki klasörler de (`.git/`, `.venv/`, `node_modules/`, `dist/`) yazılır ve açıklamasında `(repoda yok)` / `(üretilir)` belirtilir; bunların **yalnızca adı** yazılır, içeriği asla listelenmez.  
-> 2. **Dosyalar Göreli Seçilir:** Klasördeki dosya sayısı azsa hepsi yazılır; çoksa yalnızca önemli olanlar yazılır ve listenin sonuna `- ...` konur.  
+> **Yazım Kuralları (İkiye Bölme İlkesi — Çürümeyi Önleme):**  
+> 1. **Klasörler ve Giriş Noktaları Elle Tutulur (Maks. 10–15 Satır):** Ana klasörlerin ve kritik giriş noktalarının ne işe yaradığı Bölüm 1'de elle yazılır. Üretilen veya `.gitignore`'daki klasörler de (`.git/`, `.venv/`, `node_modules/`, `dist/`) yazılır ve açıklamasında `(repoda yok)` / `(üretilir)` belirtilir; bunların **yalnızca adı** yazılır, içeriği asla listelenmez.  
+> 2. **Dosya Listesi Minimal Tutulur veya Otomatik Üretilir:** Tek tek dosya adları sık değişir ama mimari sınırlar aylarca sabit kalır. Bölüm 2'de yalnızca kritik/giriş dosyaları listelenir ve uzun klasörlerin sonuna `- ...` konur; büyüyen projelerde tam dosya listesi manuel tutulmaz, gerektiğinde `git ls-files` ile anlık alınır.  
 > 3. **Tek Satır Açıklama:** Her satırın açıklaması `#` ile başlar ve tek satırdır. "Nasıl çalışır" buraya değil [`NOTES.md`](./NOTES.md)'ye yazılır.  
 > 4. **Link Yok:** Ağaçlarda link verilmez; yollar okunarak ve aranarak bulunur. (Linkler taşınmalarda kırılır; yol adı kırılmaz.)  
 > 5. **Biçim:** Kutu çizim karakterleri (`├──`) yerine girintili liste (`- klasor/`) kullanılır; girinti 4 boşluktur. Ana dizin için ayrıca `- ./` satırı yazılmaz; kökteki dosya ve klasörler en sol seviyede, aynı girintide durur.  
-> 6. **Güncelleme Tetikleyicisi:** Klasör eklenince, silinince veya adı değişince bu dosya **aynı commit'te** güncellenir.
+> 6. **Güncelleme Tetikleyicisi:** Yalnızca klasör veya kritik giriş noktası eklenince, silinince veya adı değişince **aynı commit'te** güncellenir; sıradan dosya eklemelerinde bu dosyaya dokunmak gerekmez.
 
 <!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
 
@@ -23,6 +23,8 @@
     - workflows/         # GitHub Actions: her PR'da scripts/check.sh çalışır
 - scripts/               # Bu reponun kendi araçları (şablon değildir, kopyalanmaz)
 - docs/                  # Tüm çalışma belgeleri: görevler, sorular, kararlar, notlar, yapı haritası
+    - archive/           # (İsteğe bağlı, zamanla oluşur) Eski kayıtların ay bazlı arşivi (oturum başında okunmaz)
+        - todo.done/     # TODO.DONE.md 15 kaydı geçince taşınan aylık dosyalar (YYYY-MM.md)
     - ASKED/             # Cevaplanmış soruların konu bazlı kalıcı karar kayıtları
     - features/          # (İsteğe bağlı) Özellik başına bugünkü hâl belgeleri ve dizini
     - standards/         # NASIL ÇALIŞILIR: kural belgeleri ve kontrol listeleri
@@ -56,8 +58,8 @@
     - NOTES.md                     # Teknik bellek: neden, elenen yollar, ölçülmüş sınırlar
     - NOTES.local.example.md       # Gizli notlar şablonu
     - NOTES.local.md               # (repoda yok) Gizli / yerel notlar; make install oluşturur
-    - STRUCTURE.md                 # Bu dosya: klasör ve dosya haritası
-    - TODO.DONE.md                 # Yapılanların kanıtlı haritası (en yeni üstte, tek dosya)
+    - STRUCTURE.md                 # Bu dosya: sabit klasör sınırları ve kritik giriş dosyaları
+    - TODO.DONE.md                 # Son tamamlanan işlerin kanıtlı haritası (kayan pencere: son ~10-15 iş; eskiler archive/todo.done/)
     - ASKED/
         - _SABLON.md               # Konu dosyası şablonu
         - <konu-adi>.md            # Her mikro konu: üstte geçerli karar, altta geçmiş
