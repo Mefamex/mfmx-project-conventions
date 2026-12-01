@@ -90,39 +90,13 @@ git push origin $(git branch --show-current)
 
 ---
 
-## 8. Örnek Git Pre-Push Kancası (.git/hooks/pre-push)
+## 8. Versiyonlanan Git Pre-Push Kancası (`.githooks/pre-push`)
 
-Bu emniyet ağını yerel Git ortamınıza bağlamak için `.git/hooks/pre-push` dosyası oluşturup çalıştırılabilir yapabilirsiniz (`chmod +x .git/hooks/pre-push`).  
-Kanca, push edilen hedef dalları Git'in stdin'den verdiği listeden okur (`git push origin HEAD:main` gibi dolaylı push'lar da yakalanır). Korumalı dal listesi varsayılan olarak **boştur**; ekip projelerinde `PROTECTED_BRANCHES` değişkeniyle açılır.
+Push kancası repoda versiyonlanan [`.githooks/pre-push`](../../.githooks/pre-push) dosyasında tutulur ve `git config core.hooksPath .githooks` ile etkinleştirilir (`make install` otomatik yapar).
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-# Ekip projelerinde doğrudan push'a kapalı dallar (boşluklu liste). Tek kişilik projede boş bırakın.
-# Örnek: export PROTECTED_BRANCHES="main master production"
-PROTECTED_BRANCHES="${PROTECTED_BRANCHES:-}"
-
-# 1. Korumalı dallara doğrudan push engeli (Git her hedef ref için bir satır gönderir)
-while read -r local_ref local_sha remote_ref remote_sha; do
-    target="${remote_ref#refs/heads/}"
-    for protected in $PROTECTED_BRANCHES; do
-        if [ "$target" = "$protected" ]; then
-            echo "HATA: Korumalı '$target' dalına doğrudan push yapılamaz."
-            echo "Bir özellik dalı açıp Pull Request (PR) kullanın."
-            exit 1
-        fi
-    done
-done
-
-echo "==> [Pre-Push] Derin doğrulama ve testler çalıştırılıyor..."
-
-# 2. Test ve derleme kontrolü
-if [ -f Makefile ] && grep -q "^verify:" Makefile; then
-    make verify
-elif [ -f Makefile ] && grep -q "^test:" Makefile; then
-    make test
-fi
-
-echo "==> [Pre-Push] Tüm kontroller başarıyla tamamlandı."
-```
+- Kanca, push edilen hedef dalları Git'in stdin'den verdiği listeden okur (`git push origin HEAD:main` gibi dolaylı push'lar da yakalanır).
+- Korumalı dal listesi varsayılan olarak **boştur**; ekip projelerinde `PROTECTED_BRANCHES` değişkeniyle açılır:
+  ```bash
+  export PROTECTED_BRANCHES="main master production"
+  ```
+- Push öncesi `Makefile`'da `verify` (yoksa `test`) hedefini çalıştırır. Büyük projelerde `lefthook` veya `pre-commit` framework'ü ile de yönetilebilir.

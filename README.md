@@ -53,8 +53,8 @@ How the files connect inside one work cycle (when a task is done, go back to `do
 * **Stops guess-driven coding:** Critical dilemmas go into `docs/ASK.md` with their options. Decisions an agent makes on its own are logged in a "My Own Decision" table and stay auditable until approved.
 * **Never forgets a decision:** Answered questions are kept in `docs/ASKED/<topic>.md` files and never deleted. The gate list at the end of `docs/ASK.md` is read every session, so no decision slips by; a changed decision is marked "Invalid".
 * **Describes each feature in one file:** In the optional `docs/features/` folder, each feature's current state (how it works, settings, pitfalls, how to test it) is in a single file. The agent reads only the file of the feature it is working on.
-* **Shuts down unverified claims:** A task is not done until the command that was run and its exit code are written into `docs/TODO.DONE.md`.
-* **Catches leaks early:** The pre-commit hook scans only the added lines, and uses gitleaks if it is installed.
+* **Shuts down unverified claims:** A task is not done until a repeatable verification command and its short result are recorded in `docs/TODO.DONE.md`; authoritative proof lives in CI.
+* **Catches leaks early (two-layer):** Versioned `.githooks/pre-commit` scans added lines (`gitleaks`, or warns clearly when falling back to regex); CI mirrors the scan so `--no-verify` cannot bypass it.
 * **Same commands on every stack:** `make install`, `make run` and `make verify` mean the same thing in every project.
 
 ---
@@ -80,8 +80,9 @@ How the files connect inside one work cycle (when a task is done, go back to `do
 # 1. Clone the repo
 git clone https://github.com/Mefamex/mfmx-project-conventions.git
 
-# 2. Copy the root templates into your project root
+# 2. Copy the root templates and versioned Git hooks into your project root
 cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example,Makefile,.gitignore,.gitattributes} ./myproject/
+cp -r mfmx-project-conventions/.githooks ./myproject/
 
 # 3. Copy the working documents (including the rule documents) under docs/
 mkdir -p ./myproject/docs/ASKED
@@ -112,7 +113,7 @@ Then:
 Give your AI agent this prompt:
 
 ```text
-Review every file and rule in the https://github.com/Mefamex/mfmx-project-conventions repository. Analyze my current project, then create the template files adapted to my project's stack and context (at the root: CHANGELOG.md, config.example.yaml, .env.example, Makefile, .gitignore, .gitattributes; under docs/: TODO.md, ASK.md, NOTES.md, NOTES.local.example.md, STRUCTURE.md, TODO.DONE.md, ASKED/_SABLON.md; if the project has 4 or more features, also features/README.md and features/_SABLON.md). Write the generated files in English (or in the language I use with you). Use the rule documents in docs/standards/ (GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md, PRE_PUSH_CHECKLIST.md, README.STANDARDS.md) as your reference. First show me the list of missing files and get my approval; when you are done, show me the output of `make` and `make verify`. Follow these rules in every step from now on.
+Review every file and rule in the https://github.com/Mefamex/mfmx-project-conventions repository. Analyze my current project, then create the template files adapted to my project's stack and context (at the root: CHANGELOG.md, config.example.yaml, .env.example, Makefile, .gitignore, .gitattributes, .githooks/; under docs/: TODO.md, ASK.md, NOTES.md, NOTES.local.example.md, STRUCTURE.md, TODO.DONE.md, ASKED/_SABLON.md; if the project has 4 or more features, also features/README.md and features/_SABLON.md). Write the generated files in English (or in the language I use with you). Use the rule documents in docs/standards/ (GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md, PRE_PUSH_CHECKLIST.md, README.STANDARDS.md) as your reference. First show me the list of missing files and get my approval; when you are done, show me the output of `make` and `make verify`. Follow these rules in every step from now on.
 ```
 
 ---
@@ -138,9 +139,8 @@ make install
 make run
 make verify
 
-# To install the Git hooks: save the scripts in docs/standards/PRE_COMMIT_CHECKLIST.md and
-# PRE_PUSH_CHECKLIST.md under .git/hooks/ and make them executable
-chmod +x .git/hooks/pre-commit .git/hooks/pre-push
+# Activate versioned Git hooks (make install runs this automatically)
+git config core.hooksPath .githooks
 
 # This repo's own integrity test (CI also runs it on every PR)
 bash scripts/check.sh
@@ -152,7 +152,7 @@ bash scripts/check.sh
 
 1. **No guessing:** Where something is uncertain, nobody codes on an assumption; ask, or write it into `docs/ASK.md`.
 2. **Push needs permission:** Local commits are free; `git push` runs only with explicit user approval. `--force` is forbidden.
-3. **Evidence rule:** No task is done without `build`, `test` or `lint` output (exit code 0). The `make verify` output of an empty template Makefile is not evidence.
+3. **Evidence rule:** No task is done without running a repeatable `build`, `test` or `lint` command (exit code 0) and recording the command + short result (not raw log dumps) in `docs/TODO.DONE.md`. Authoritative proof lives in CI; the `make verify` output of an empty template Makefile is not evidence.
 4. **Zero leftovers:** When work ends, temp files, processes and log leftovers are cleaned up (`make clean`).
 5. **Zero leaks:** Secrets and personal data (phone numbers, IPs, SSIDs, passwords, tokens) never enter working files or Git history. Private context goes into `docs/NOTES.local.md`, which never enters the repo, and feature-specific private items go into `docs/features/<feature>.local.md`; their content is never moved into tracked files, commit / PR text or the CHANGELOG.
 
@@ -167,6 +167,8 @@ Files and folders in the root directory. For a map of all folders and important 
 - [`.env.example`](./.env.example) — Environment variable template; the real `.env` never enters the repo.
 - [`Makefile`](./Makefile) — One-command lifecycle; plain `make` prints the help menu.
 - [`.gitignore`](./.gitignore) — Secrets, local settings, caches, build output and OS leftovers.
+- [`.gitattributes`](./.gitattributes) — Cross-platform EOL (`eol=lf` baseline, CRLF for Windows scripts), binary protection and `merge=union` for append-only logs.
+- [`.githooks/`](./.githooks/) — Versioned Git hooks (`pre-commit`, `pre-push`), activated via `core.hooksPath` in `make install`.
 - [`LICENSE`](./LICENSE) — MIT license.
 - [`README.tr.md`](./README.tr.md) — Turkish version of this README.
 - [`assets/`](./assets/) — Images used by the README and the repository's social preview.

@@ -19,6 +19,7 @@
 
 ```text
 - .git/                  # (repoda yok, git tarafından üretilir) Sürüm geçmişi
+- .githooks/             # Versiyonlanan Git hook'ları (pre-commit, pre-push); make install ile etkinleşir
 - .github/               # GitHub ayarları
     - workflows/         # GitHub Actions: her PR'da scripts/check.sh çalışır
 - scripts/               # Bu reponun kendi araçları (şablon değildir, kopyalanmaz)
@@ -47,6 +48,9 @@
 - Makefile                         # install, run, verify, clean... (make = yardım menüsü)
 - .gitattributes                   # Çapraz platform satır sonu (EOL), binary koruması ve merge=union
 - ...                              # LICENSE, .gitignore
+- .githooks/
+    - pre-commit                   # Gizli dosya / gitleaks / debug / hızlı lint kancası
+    - pre-push                     # Korumalı dal engeli + make verify kancası
 - .github/
     - workflows/
         - check.yml                # CI: PR ve main push'ta bütünlük testini çalıştırır

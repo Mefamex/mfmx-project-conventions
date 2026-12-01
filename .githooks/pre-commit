@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# =============================================================================
+# [Proje Adı] — Pre-Commit Hook (.githooks/pre-commit)
+#
+# Etkinleştirme: git config core.hooksPath .githooks   (make install otomatik yapar)
+# Not: Yerel hook --no-verify ile atlanabilir; asıl güvenlik kapısı CI'dadır.
+#
+# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# =============================================================================
+set -euo pipefail
+export LC_ALL=C   # Türkçe locale'de grep -i "I/ı" eşleşmesini bozar; regex'leri C locale'de çalıştır
+
+echo "==> [Pre-Commit] Kontroller başlatılıyor..."
+
+# 0. Yerel / gizli dosyalar (*.local, *.local.*) asla commit'lenmez; şablonlar (*.example.*) serbest.
+#    .gitignore'u "git add -f" ile aşan durumu da yakalar.
+local_files="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)[^/]*\.local(\.[^/]*)?$' | grep -vE '\.example(\.[^/]*)?$' || true)"
+if [ -n "$local_files" ]; then
+    echo "HATA: Yerel/gizli dosya commit'lenemez:"
+    printf '  %s\n' $local_files
+    echo "Sahneden çıkarın: git restore --staged <dosya>"
+    exit 1
+fi
+
+# Yalnızca sahnelenen değişikliklerde EKLENEN satırlar (dosya başlıkları hariç)
+added="$(git diff --cached -U0 --no-color | grep -E '^\+' | grep -vE '^\+\+\+' || true)"
+
+# 1. Gizli anahtar/token kontrolü: gitleaks varsa onu kullan; yoksa açık uyarıyla temel regex fallback
+if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks git --pre-commit --staged --redact --no-banner
+else
+    echo "UYARI: 'gitleaks' kurulu değil; yalnızca temel regex taraması çalışıyor (kolay atlatılabilir). CI'da gitleaks kullanın."
+    if grep -Eiq \
+        -e "(api[_-]?key|secret[_-]?key|access[_-]?key|private[_-]?key|aws_secret|password|token)[\"']?[[:space:]]*[:=][[:space:]]*[\"']?[A-Za-z0-9/+._-]{16,}" \
+        -e "-----BEGIN [A-Z ]*PRIVATE KEY-----" <<<"$added"; then
+        echo "HATA: Sahnelenen değişikliklerde olası gizli anahtar tespit edildi!"
+        echo "Lütfen 'git diff --staged' komutunu inceleyin."
+        exit 1
+    fi
+fi
+
+# 2. Debug artıkları (yalnızca uyarı; commit'i durdurmaz)
+if grep -Eq "(console\.log\(|debugger;|breakpoint\(\)|binding\.pry|dd\()" <<<"$added"; then
+    echo "UYARI: Sahnelenen değişikliklerde debug ifadeleri var. Bilinçli değilse temizleyin."
+fi
+
+# 3. Hızlı lint denetimi (Makefile'da lint hedefi varsa)
+if [ -f Makefile ] && grep -q "^lint:" Makefile; then
+    make lint
+fi
+
+echo "==> [Pre-Commit] Tüm kontroller temiz. Commit oluşturuluyor."

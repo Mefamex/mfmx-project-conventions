@@ -70,13 +70,14 @@ if [ "$(cat "$T/config.yaml")" = "GERCEK" ] && [ "$(cat "$T/.env")" = "SECRET=1"
 T="$TMP/makefile-only"; mkdir -p "$T"; cp Makefile "$T"/
 if ( cd "$T" && timeout 20 make install >/dev/null 2>&1 ); then ok "sadece Makefile kopyalanınca install hatasız"; else ko "sadece Makefile kopyalanınca install çöktü"; fi
 
-echo "== 4. Pre-commit hook (PRE_COMMIT_CHECKLIST.md içindeki betik)"
-H="$TMP/pre-commit"
-sed -n '/#!\/usr\/bin\/env bash/,/^```$/p' docs/standards/PRE_COMMIT_CHECKLIST.md | sed '$d' > "$H"
-if bash -n "$H"; then ok "hook sözdizimi"; else ko "hook sözdizimi"; fi
+echo "== 4. Pre-commit hook (.githooks/pre-commit)"
+H="$REPO/.githooks/pre-commit"
+if [ -x "$H" ] && bash -n "$H"; then ok "pre-commit çalıştırılabilir ve sözdizimi geçerli"; else ko "pre-commit çalıştırılabilir değil veya sözdizimi hatalı"; fi
 T="$TMP/hook"; mkdir -p "$T"
 (
-  cd "$T" && git init -q && cp "$H" .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit && cp "$REPO/.gitignore" .
+  cd "$T" && git init -q && cp -r "$REPO/.githooks" . && cp "$REPO/.gitignore" . && cp "$REPO/Makefile" .
+  timeout 20 make install >/dev/null 2>&1
+  [ "$(git config --get core.hooksPath)" = ".githooks" ] && echo P0 || echo F0
   C(){ "${GITC[@]}" commit -qm "$1" >/dev/null 2>&1; }
   cp -r "$REPO/docs" . && git add . && { C a && echo P1 || echo F1; }
   echo x > docs/NOTES.local.md; git add -f docs/NOTES.local.md; { C b && echo F2 || echo P2; }; git reset -q
@@ -84,14 +85,15 @@ T="$TMP/hook"; mkdir -p "$T"
   printf '%s = "%s"\n' "API_""KEY" "sk_live_""abcdefghijklmnop1234" > a.py; git add a.py; { C c && echo F3 || echo P3; }; git reset -q; rm -f a.py
   echo x > docs/features/ornek.local.md; git add -f docs/features/ornek.local.md; { C d && echo F4 || echo P4; }
 ) > "$TMP/hook.out" 2>&1
+if grep -q P0 "$TMP/hook.out"; then ok "make install core.hooksPath=.githooks ayarladı"; else ko "make install core.hooksPath ayarlamadı"; fi
 if grep -q P1 "$TMP/hook.out"; then ok "repo belgeleri commit'lenebiliyor"; else ko "repo belgeleri hook'a takıldı"; fi
 if grep -q P2 "$TMP/hook.out"; then ok "git add -f ile docs/NOTES.local.md engellendi"; else ko "docs/NOTES.local.md engellenmedi"; fi
 if grep -q P3 "$TMP/hook.out"; then ok "secret engellendi"; else ko "secret engellenmedi"; fi
 if grep -q P4 "$TMP/hook.out"; then ok "git add -f ile docs/features/*.local.md engellendi"; else ko "docs/features/*.local.md engellenmedi"; fi
 
-echo "== 5. Pre-push hook (PRE_PUSH_CHECKLIST.md içindeki betik)"
-P="$TMP/pre-push"
-sed -n '/## 8\./,$p' docs/standards/PRE_PUSH_CHECKLIST.md | sed -n '/#!\/usr\/bin\/env bash/,/^```$/p' | sed '$d' > "$P"
+echo "== 5. Pre-push hook (.githooks/pre-push)"
+P="$REPO/.githooks/pre-push"
+if [ -x "$P" ] && bash -n "$P"; then ok "pre-push çalıştırılabilir ve sözdizimi geçerli"; else ko "pre-push çalıştırılabilir değil veya sözdizimi hatalı"; fi
 Z=0000000000000000000000000000000000000000
 if ( cd "$TMP" && echo "refs/heads/f a refs/heads/main $Z" | bash "$P" >/dev/null 2>&1 ); then ok "solo main push serbest"; else ko "solo main push engellendi"; fi
 if ( cd "$TMP" && echo "refs/heads/f a refs/heads/main $Z" | PROTECTED_BRANCHES=main bash "$P" >/dev/null 2>&1 ); then ko "korumalı dala push geçti"; else ok "korumalı dala push engellendi"; fi
@@ -118,7 +120,7 @@ if git check-ignore -q docs/features/ornek.local.md && ! git check-ignore -q doc
 
 echo "== 7. Şablon notu, .gitattributes, geçmiş, etiketler"
 miss=""
-for f in CHANGELOG.md config.example.yaml .env.example .gitignore .gitattributes Makefile docs/*.md docs/ASKED/_SABLON.md docs/features/README.md docs/features/_SABLON.md docs/standards/*.md; do
+for f in CHANGELOG.md config.example.yaml .env.example .gitignore .gitattributes .githooks/pre-commit .githooks/pre-push Makefile docs/*.md docs/ASKED/_SABLON.md docs/features/README.md docs/features/_SABLON.md docs/standards/*.md; do
     grep -q 'Şablon: https' "$f" || miss="$miss $f"
 done
 if [ -z "$miss" ]; then ok "şablon notu tüm şablonlarda"; else ko "şablon notu eksik:$miss"; fi

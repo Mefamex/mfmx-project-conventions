@@ -80,51 +80,16 @@ git commit -m "feat(auth): add rate limiting middleware for login endpoint"
 
 ---
 
-## 7. Örnek Git Pre-Commit Kancası (.git/hooks/pre-commit)
+## 7. Versiyonlanan Git Pre-Commit Kancası (`.githooks/pre-commit`)
 
-Bu kontrolleri otomatikleştirmek için projenizin `.git/hooks/pre-commit` dosyasına şu betiği kaydedip çalıştırılabilir yapabilirsiniz (`chmod +x .git/hooks/pre-commit`).  
-Betik yalnızca **eklenen satırları** (`+`) tarar; silinen satırlar ve belge içinde geçen "api_key" gibi kelimeler alarm vermez. Gerçek bir değer atanmışsa (16+ karakter) veya özel anahtar bloğu varsa commit durdurulur.
+Kanca betiği Markdown'dan kopyalanıp `.git/hooks/` altına atılmaz; repoda versiyonlanan [`.githooks/pre-commit`](../../.githooks/pre-commit) dosyası kullanılır. Böylece repoyu klonlayan herkeste çalışır ve kural güncellendiğinde `git pull` ile yayılır.
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-export LC_ALL=C   # Türkçe locale'de grep -i "I/ı" eşleşmesini bozar; regex'leri C locale'de çalıştır
-
-echo "==> [Pre-Commit] Kontroller başlatılıyor..."
-
-# 0. Yerel / gizli dosyalar (*.local, *.local.*) asla commit'lenmez; şablonlar (*.example.*) serbest.
-#    .gitignore'u "git add -f" ile aşan durumu da yakalar.
-local_files="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)[^/]*\.local(\.[^/]*)?$' | grep -vE '\.example(\.[^/]*)?$' || true)"
-if [ -n "$local_files" ]; then
-    echo "HATA: Yerel/gizli dosya commit'lenemez:"
-    printf '  %s\n' $local_files
-    echo "Sahneden çıkarın: git restore --staged <dosya>"
-    exit 1
-fi
-
-# Yalnızca sahnelenen değişikliklerde EKLENEN satırlar (dosya başlıkları hariç)
-added="$(git diff --cached -U0 --no-color | grep -E '^\+' | grep -vE '^\+\+\+' || true)"
-
-# 1. Gizli anahtar/token kontrolü: gitleaks varsa onu, yoksa basit regex'i kullan
-if command -v gitleaks >/dev/null 2>&1; then
-    gitleaks git --pre-commit --staged --redact --no-banner
-elif grep -Eiq \
-    -e "(api[_-]?key|secret[_-]?key|access[_-]?key|private[_-]?key|aws_secret|password|token)[\"']?[[:space:]]*[:=][[:space:]]*[\"']?[A-Za-z0-9/+._-]{16,}" \
-    -e "-----BEGIN [A-Z ]*PRIVATE KEY-----" <<<"$added"; then
-    echo "HATA: Sahnelenen değişikliklerde olası gizli anahtar tespit edildi!"
-    echo "Lütfen 'git diff --staged' komutunu inceleyin."
-    exit 1
-fi
-
-# 2. Debug artıkları (yalnızca uyarı; commit'i durdurmaz)
-if grep -Eq "(console\.log\(|debugger;|breakpoint\(\)|binding\.pry|dd\()" <<<"$added"; then
-    echo "UYARI: Sahnelenen değişikliklerde debug ifadeleri var. Bilinçli değilse temizleyin."
-fi
-
-# 3. Hızlı lint denetimi (Makefile'da lint hedefi varsa)
-if [ -f Makefile ] && grep -q "^lint:" Makefile; then
-    make lint
-fi
-
-echo "==> [Pre-Commit] Tüm kontroller temiz. Commit oluşturuluyor."
+# Tek seferlik aktivasyon (make install otomatik çalıştırır)
+git config core.hooksPath .githooks
 ```
+
+- **İki Katmanlı Güvenlik Modeli:**
+  1. **Katman 1 — Yerel (`.githooks/pre-commit`):** Yalnızca eklenen satırları (`+`) tarar; `*.local` dosyalarını `git add -f` ile bile engeller. `gitleaks` kuruluysa onu çalıştırır; kurulu değilse açıkça **uyarı basarak** temel regex fallback'e düşer (sessiz geçiş yok).
+  2. **Katman 2 — CI (Asıl Otorite):** Yerel hook'lar `--no-verify` ile atlanabilir. Gerçek güvenlik kapısı, sunucu tarafında (GitHub Actions / GitLab CI) atlanamayan `gitleaks` taramasıdır.
+- **Büyük / Çok Dilli Ekipler İçin Alternatif:** Proje büyüdüğünde veya çoklu dil aracı gerektiğinde `.githooks/` yerine `lefthook` veya `pre-commit` framework'üne geçilebilir.

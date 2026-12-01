@@ -43,8 +43,8 @@ Dosyaların bir iş döngüsü içinde birbirine bağlanışı (iş bitince sır
 * **Tahminle kodlamayı engeller:** Kritik ikilemler `docs/ASK.md`'ye seçenekleriyle yazılır; otonom alınan kararlar "Kendi Kararım" tablosuyla onaylanana kadar denetlenebilir kalır.
 * **Verilen kararı unutturmaz:** Cevaplanan sorular `docs/ASKED/<konu>.md` dosyalarında silinmeden tutulur; `docs/ASK.md` sonundaki kapı listesi her oturumda okunduğu için karar gözden kaçmaz, değişen karar "Geçersiz" olarak işaretlenir.
 * **Özelliği tek dosyada anlatır:** İsteğe bağlı `docs/features/` klasöründe her özelliğin bugünkü hâli (nasıl çalışır, ayarlar, tuzaklar, nasıl test edilir) tek dosyadadır; ajan yalnızca üzerinde çalıştığı özelliğin dosyasını okur.
-* **Doğrulanmamış iddiayı kapatır:** `docs/TODO.DONE.md`'ye çalıştırılan komut ve exit code yazılmadan iş bitmiş sayılmaz.
-* **Sızıntıyı erken yakalar:** Commit öncesi hook yalnızca eklenen satırları tarar, gitleaks kuruluysa onu kullanır.
+* **Doğrulanmamış iddiayı kapatır:** Tekrarlanabilir doğrulama komutu ve kısa sonucu `docs/TODO.DONE.md`'ye yazılmadan iş bitmiş sayılmaz; bağlayıcı kanıt CI'dadır.
+* **Sızıntıyı erken yakalar (iki katmanlı):** Repoda versiyonlanan `.githooks/pre-commit` eklenen satırları tarar (`gitleaks` yoksa açık uyarıyla regex fallback çalışır); CI aynı taramayı `--no-verify` ile atlanamaz biçimde aynalar.
 * **Her yığında aynı komutlar:** `make install`, `make run`, `make verify` her projede aynı anlamı taşır.
 
 ---
@@ -70,8 +70,9 @@ Dosyaların bir iş döngüsü içinde birbirine bağlanışı (iş bitince sır
 # 1. Repoyu klonlayın
 git clone https://github.com/Mefamex/mfmx-project-conventions.git
 
-# 2. Kök şablonlarını projenizin köküne kopyalayın
+# 2. Kök şablonlarını ve versiyonlanan Git hook'larını projenizin köküne kopyalayın
 cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example,Makefile,.gitignore,.gitattributes} ./projem/
+cp -r mfmx-project-conventions/.githooks ./projem/
 
 # 3. Çalışma belgelerini docs/ altına kopyalayın (kural belgeleri de dahil)
 mkdir -p ./projem/docs/ASKED
@@ -100,7 +101,7 @@ Sonra:
 Kullandığınız AI ajanına şu komutu verebilirsiniz:
 
 ```text
-https://github.com/Mefamex/mfmx-project-conventions reposundaki tüm dosyaları ve kuralları incele. Mevcut projemi analiz et; şablon dosyalarını (kökte: CHANGELOG.md, config.example.yaml, .env.example, Makefile, .gitignore, .gitattributes; docs/ altında: TODO.md, ASK.md, NOTES.md, NOTES.local.example.md, STRUCTURE.md, TODO.DONE.md, ASKED/_SABLON.md; proje 4 veya daha fazla özellik içeriyorsa features/README.md ve features/_SABLON.md) projemin yığınına ve bağlamına göre uyarlayarak oluştur. docs/standards/ klasöründeki kural belgelerini (GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md, PRE_PUSH_CHECKLIST.md, README.STANDARDS.md) referans al. Önce eksik dosyaların listesini göster, onayımı al; bitince `make` ve `make verify` çıktısını göster. Bundan sonraki tüm adımlarda bu kurallara bağlı kal.
+https://github.com/Mefamex/mfmx-project-conventions reposundaki tüm dosyaları ve kuralları incele. Mevcut projemi analiz et; şablon dosyalarını (kökte: CHANGELOG.md, config.example.yaml, .env.example, Makefile, .gitignore, .gitattributes, .githooks/; docs/ altında: TODO.md, ASK.md, NOTES.md, NOTES.local.example.md, STRUCTURE.md, TODO.DONE.md, ASKED/_SABLON.md; proje 4 veya daha fazla özellik içeriyorsa features/README.md ve features/_SABLON.md) projemin yığınına ve bağlamına göre uyarlayarak oluştur. docs/standards/ klasöründeki kural belgelerini (GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md, PRE_PUSH_CHECKLIST.md, README.STANDARDS.md) referans al. Önce eksik dosyaların listesini göster, onayımı al; bitince `make` ve `make verify` çıktısını göster. Bundan sonraki tüm adımlarda bu kurallara bağlı kal.
 ```
 
 ---
@@ -126,9 +127,8 @@ make install
 make run
 make verify
 
-# Git hook'larını kurmak için: docs/standards/PRE_COMMIT_CHECKLIST.md ve PRE_PUSH_CHECKLIST.md
-# içindeki betikleri .git/hooks/ altına kaydedip çalıştırılabilir yapın
-chmod +x .git/hooks/pre-commit .git/hooks/pre-push
+# Versiyonlanan Git hook'larını etkinleştirin (make install bunu otomatik yapar)
+git config core.hooksPath .githooks
 
 # Bu reponun kendi bütünlük testi (CI her PR'da da çalıştırır)
 bash scripts/check.sh
@@ -140,7 +140,7 @@ bash scripts/check.sh
 
 1. **Tahmin yasak:** Emin olunmayan yerde varsayımla koda girilmez; soru sorulur ya da `docs/ASK.md`'ye yazılır.
 2. **Push izne tabi:** Lokal commit serbesttir; `git push` yalnızca açık kullanıcı onayıyla çalışır. `--force` yasaktır.
-3. **Kanıt şartı:** `build`, `test` veya `lint` çıktısı (exit code 0) olmadan iş bitti sayılmaz. Boş şablon Makefile'ın `make verify` çıktısı kanıt değildir.
+3. **Kanıt şartı:** Tekrarlanabilir `build`, `test` veya `lint` komutu (exit code 0) çalıştırılıp `docs/TODO.DONE.md`'ye komut + kısa sonuç (ham log dökümü değil) yazılmadan iş bitti sayılmaz. Bağlayıcı doğrulama kanıtı CI'dadır; boş şablon Makefile'ın `make verify` çıktısı kanıt değildir.
 4. **Sıfır kalıntı:** İş bitiminde geçici dosyalar, process'ler ve log artıkları temizlenir (`make clean`).
 5. **Sıfır sızıntı:** Secret ve kişisel veri (telefon, IP, SSID, şifre, token) çalışma dosyalarına da git geçmişine de girmez. Gizli bağlam repoya girmeyen `docs/NOTES.local.md`'ye, özelliğe özgü gizli maddeler `docs/features/<ozellik>.local.md`'ye yazılır; içeriği izlenen dosyalara, commit / PR metnine veya CHANGELOG'a taşınmaz.
 
@@ -155,6 +155,8 @@ Ana dizindeki dosya ve klasörler. Tüm klasörlerin ve önemli dosyaların hari
 - [`.env.example`](./.env.example) — Ortam değişkeni şablonu; gerçek `.env` repoya girmez.
 - [`Makefile`](./Makefile) — Tek komutla yaşam döngüsü; tek başına `make` yardım menüsünü basar.
 - [`.gitignore`](./.gitignore) — Secret, yerel ayar, önbellek, derleme ve OS artıkları.
+- [`.gitattributes`](./.gitattributes) — Çapraz platform satır sonu (`eol=lf` varsayılanı, Windows betikleri CRLF), binary koruması ve `merge=union`.
+- [`.githooks/`](./.githooks/) — Versiyonlanan Git hook'ları (`pre-commit`, `pre-push`); `make install` ile `core.hooksPath` üzerinden etkinleşir.
 - [`LICENSE`](./LICENSE) — MIT lisansı.
 - [`scripts/`](./scripts/) — Bu reponun kendi araçları; şablon değildir, kopyalanmaz.
     - [`check.sh`](./scripts/check.sh) — Bütünlük testi; `bash scripts/check.sh` ile çalışır.

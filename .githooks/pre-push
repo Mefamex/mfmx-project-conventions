@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# =============================================================================
+# [Proje Adı] — Pre-Push Hook (.githooks/pre-push)
+#
+# Etkinleştirme: git config core.hooksPath .githooks   (make install otomatik yapar)
+# Ekip projelerinde doğrudan push'a kapalı dallar için:
+#   export PROTECTED_BRANCHES="main master production"
+#
+# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# =============================================================================
+set -euo pipefail
+
+PROTECTED_BRANCHES="${PROTECTED_BRANCHES:-}"
+
+# 1. Korumalı dallara doğrudan push engeli (Git her hedef ref için bir satır gönderir)
+while read -r local_ref local_sha remote_ref remote_sha; do
+    target="${remote_ref#refs/heads/}"
+    for protected in $PROTECTED_BRANCHES; do
+        if [ "$target" = "$protected" ]; then
+            echo "HATA: Korumalı '$target' dalına doğrudan push yapılamaz."
+            echo "Bir özellik dalı açıp Pull Request (PR) kullanın."
+            exit 1
+        fi
+    done
+done
+
+echo "==> [Pre-Push] Derin doğrulama ve testler çalıştırılıyor..."
+
+# 2. Test ve derleme kontrolü
+if [ -f Makefile ] && grep -q "^verify:" Makefile; then
+    make verify
+elif [ -f Makefile ] && grep -q "^test:" Makefile; then
+    make test
+fi
+
+echo "==> [Pre-Push] Tüm kontroller başarıyla tamamlandı."
