@@ -1,23 +1,23 @@
 # =============================================================================
-# [Proje Adı] — .gitattributes şablonu
+# [Project Name] — .gitattributes template
 #
-# Çapraz platform satır sonu (EOL) tutarlılığı, binary koruması ve paralel
-# çalışmada log birleştirme ayarları.
+# Cross-platform line endings (EOL), binary file protection, and merge=union
+# for append-only logs.
 #
-# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there.
 # =============================================================================
 
-# --- 1. Varsayılan (Baseline) ---
-# Index'te ve çalışma ağacında deterministik LF (Linux CI, Docker, shell uyumu).
-# Windows-native dosyalar aşağıda ayrıca CRLF olarak ezilir.
+# --- 1. Baseline ---
+# Deterministic LF in index and working tree (Linux CI, Docker, shell safety).
+# Windows-native files are explicitly overridden to CRLF below.
 * text=auto eol=lf
 
-# Git ve editör meta dosyaları
+# Git and editor metadata
 .gitattributes text eol=lf
 .gitignore     text eol=lf
 .editorconfig  text eol=lf
 
-# --- 2. LF Zorunlu (CRLF bunları kırar) ---
+# --- 2. Strict LF (CRLF breaks these files) ---
 Makefile       text eol=lf
 makefile       text eol=lf
 GNUmakefile    text eol=lf
@@ -35,14 +35,14 @@ Dockerfile     text eol=lf
 *.service      text eol=lf
 *.timer        text eol=lf
 
-# --- 3. CRLF Zorunlu (Windows-native dosyalar) ---
+# --- 3. Strict CRLF (Windows-native files) ---
 *.bat          text eol=crlf
 *.cmd          text eol=crlf
 *.ps1          text eol=crlf
 *.sln          text eol=crlf
 *.vcxproj      text eol=crlf
 
-# --- 4. Binary Dosyalar (EOL dönüşümü, metin diff ve merge devre dışı) ---
+# --- 4. Binary files (disable EOL conversion, text diff, and merge) ---
 *.png          binary
 *.jpg          binary
 *.jpeg         binary
@@ -67,21 +67,22 @@ Dockerfile     text eol=lf
 *.jar          binary
 *.pyc          binary
 
-# --- 5. EOL'e Duyarlı Metin Dosyaları (Dönüştürme) ---
+# --- 5. EOL-sensitive text files (do not normalize) ---
 *.patch        -text
 *.diff         -text
 
-# --- 6. Paralel Çalışma (merge=union) ---
-# Yalnızca ekleme yapılan (append-only) düz metin loglarında yerel merge/rebase
-# çakışmalarını azaltır. Bilinen 3 sınır (doğrulanmış):
-#   1) GitHub PR "Merge" butonu ve merge queue merge=union'ı ÇALIŞTIRMAZ; yalnızca
-#      yerel `git merge` / `git rebase` kullanır ve dosya hedef dalda bulunmalıdır.
-#   2) Ters kronolojik sırayı ve bloklar arası boş satır / `---` ayırıcısını
-#      garanti etmez; birleştirme sonrası dosya gözden geçirilmelidir.
-#   3) Aynı satır iki dalda düzenlenirse sessizce çoğaltır. Kod, JSON, YAML veya
-#      lockfile (package-lock.json, Cargo.lock vb.) için ASLA kullanılmaz.
+# --- 6. Parallel work (merge=union) ---
+# Reduces local merge/rebase conflicts on append-only Markdown logs.
+# 3 verified caveats:
+#   1) GitHub PR "Merge" button and merge queue DO NOT run merge=union; it only
+#      runs in local `git merge` / `git rebase`, and .gitattributes must already
+#      exist on the target branch.
+#   2) Does not guarantee reverse-chronological order or blank lines / `---`
+#      separators between blocks; always inspect the merged file afterward.
+#   3) Silently duplicates lines if both branches edit the same existing line.
+#      NEVER use merge=union on code, JSON, YAML, or lockfiles.
 docs/TODO.DONE.md merge=union
 
-# CHANGELOG.md elle düzenleniyorsa açılabilir; semantic-release / release-please
-# gibi otomatik bir release aracı kullanıyorsanız kapalı bırakın:
+# Uncomment only if CHANGELOG.md is edited manually; keep disabled when using
+# automated release tools (semantic-release, release-please, git-cliff):
 # CHANGELOG.md merge=union

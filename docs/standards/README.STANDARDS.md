@@ -1,147 +1,111 @@
-# README STANDARTLARI (DEFINITIVE SPECIFICATION)
+# README Standards (Definitive Specification)
 
-> **Amaç:** Bu belge; yazılım projelerinde ve açık kaynak depolarda hazırlanan `README.md` dosyalarının değişmez yapısal standartlarını, başlık hiyerarşisini, meta bloğu biçimini ve içerik kurallarını tanımlar.  
-> Bu standartları kullanan herhangi bir geliştirici ya da yapay zekâ ajanı, yeni bir proje oluştururken bu kılavuzu referans almalıdır.
+> **Purpose:** Defines the structural standards, heading hierarchy, metadata block format, and writing rules for `README.md` across repositories.
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
-## 1. Giriş ve Üst Bilgi Standardı (Header & Metadata Block)
+## 1. Header & Metadata Block
 
-Projelerde `README.md` dosyasının en tepesi projenin kimlik kartıyla başlar:
+Every `README.md` opens with a crisp identity card:
 
-### 1.1. Proje Başlığı
-- `# [proje-adi]` formatında, açık ve net ana başlık.
+### 1.1. Project Title
+- `# [project-name]` as a clear, concise H1.
 
-### 1.2. Standart Meta Tablosu
-Projenin hemen başında, aşağıdaki standart Markdown tablosu yer alır:
+### 1.2. Standard Metadata Table
 
 ```markdown
 |              |                                                                                 |
 | ------------ | ------------------------------------------------------------------------------- |
-| **Author**   | [Geliştirici / Kurum Adı](https://github.com/...)                               |
+| **Author**   | [Developer / Organization](https://github.com/...)                              |
 | **Website**  | [https://example.com](https://example.com)                                      |
 | **License**  | MIT                                                                             |
 | **Created**  | YYYY-MM-DD                                                                      |
 | **Updated**  | YYYY-MM-DD                                                                      |
-| **Stack**    | [Çekirdek Diller ve Kütüphaneler / Örn: Python 3.12, Go 1.22]                   |
-| **Platform** | [Hedef Ortam / Örn: Linux, Cloudflare Workers, Web]                             |
+| **Stack**    | [Core languages & frameworks, e.g. Python 3.12, Go 1.22]                        |
+| **Platform** | [Target environment, e.g. Linux, macOS, Windows, Web]                           |
 | **Status**   | Production Ready / Active Development                                           |
 | **Template** | [mfmx-project-conventions](https://github.com/Mefamex/mfmx-project-conventions) |
 ```
 
-- **Template** satırı isteğe bağlıdır: proje bu şablon setinden kurulduysa eklenir; şablonun kaynağını README'de görünür tek yerde gösterir.
+- The **Template** row is optional (include when bootstrapped from this template set).
 
-### 1.3. Vurucu Açıklama (The Hook / Slogan)
-- Meta tablosunun hemen altında **1-3 cümlelik net bir özet** bulunur.
-- Projenin ne işe yaradığı, hangi problemi çözdüğü ve temel çalışma mantığı lafı uzatmadan doğrudan aktarılır.
+### 1.3. The Hook (1–3 Sentences)
+- Immediately below the table: what the project does, which problem it solves, and how it works—no filler.
 
-### 1.4. Çalışmaya Başlarken Yönlendirmesi (Zorunlu)
-Özetin hemen altında, çalışma belgelerinin yerini ve okuma sırasını veren tek bir alıntı bloğu bulunur. Böylece README'yi okuyan herkes (zayıf bir AI modeli dahil) `docs/` altındaki belgeleri gözden kaçırmaz:
+### 1.4. Session Startup Block (Required)
+Right below the hook, include a single blockquote pointing developers and AI agents to `docs/` in read order:
 
 ```markdown
-> **Çalışmaya başlarken (geliştirici ve AI ajanı):** Tüm çalışma belgeleri `docs/` altındadır. Her oturumda önce [`docs/TODO.md`](./docs/TODO.md), sonra [`docs/ASK.md`](./docs/ASK.md), sonra [`docs/NOTES.md`](./docs/NOTES.md) okunur. Bir özellik üzerinde çalışılacaksa [`docs/features/README.md`](./docs/features/README.md) dizininden yalnızca o özelliğin dosyası açılır. Varsa gizli notlar için `docs/NOTES.local.md` ve özelliğin `.local.md` dosyası da tam yoluyla okunur. Kurallar [`docs/standards/`](./docs/standards/) altındadır.
+> **Starting a session (developer or AI agent):** All working documents live under `docs/`. Read [`docs/TODO.md`](./docs/TODO.md), [`docs/ASK.md`](./docs/ASK.md) (if used), and [`docs/NOTES.md`](./docs/NOTES.md) in order. For single-feature work, open only that feature's file from [`docs/features/README.md`](./docs/features/README.md). If present, read private notes (`docs/NOTES.local.md` and feature `.local.md`) by full path. Rules live under [`docs/standards/`](./docs/standards/).
 ```
 
 ---
 
-## 2. Zorunlu Başlıklar ve Sıralama Hiyerarşisi
-
-Projelerde `README.md` içeriği şu standart başlık akışını izler:
+## 2. Standard Heading Hierarchy
 
 ```text
-# [Proje Adı]
-├── [Meta Tablosu]
-├── [Vurucu Giriş / Slogan]
-├── [Çalışmaya Başlarken Yönlendirmesi]
-├── 1. Mimari ve Görsel Önizleme (Architecture & Preview)
-├── 2. Temel Yetenekler ve Özellikler (Key Features)
-├── 3. Teknoloji Yığını ve Gereksinimler (Tech Stack & Prerequisites)
-├── 4. Kurulum ve Hızlı Başlangıç (Installation & Quick Start)
-├── 5. Yapılandırma (Configuration Guide)
-├── 6. Kullanım ve Komutlar (Usage & CLI Reference)
-├── 7. Güvenlik, Gizlilik ve Kırmızı Çizgiler (Safety & Privacy)
-├── 8. Proje Yapısı — Ana Dizin (Project Layout)
-└── 9. Lisans ve Katkı (License)
+# [Project Name]
+├── [Metadata Table]
+├── [The Hook]
+├── [Session Startup Block]
+├── 1. Architecture and Preview
+├── 2. Key Capabilities
+├── 3. Tech Stack and Requirements
+├── 4. Installation and Quick Start
+├── 5. Configuration
+├── 6. Usage and Commands
+├── 7. Safety and Red Lines
+├── 8. Project Structure (Root)
+└── 9. License
 ```
 
-Sıralama mantığı: Herkesin okuması gerekenler (ne olduğu, kurulum, kullanım, güvenlik) üstte; yalnızca projeyi geliştirecek kişiyi ilgilendiren yapı bilgisi sonda.
+Ordering rationale: information every reader needs (purpose, install, usage, safety) stays near the top; contributor layout details sit at the bottom.
 
 ---
 
-## 3. Başlıkların İçerik Kuralları
+## 3. Section Rules
 
-### 3.1. Mimari ve Görsel Önizleme (Architecture & Preview)
-Metin kalabalığı yerine sistemin zihinsel haritası çizilir:
-- **ASCII / Metin Şeması:** CLI veya arka plan servislerinde veri akışı kutular ve oklarla gösterilir:
-  ```text
-  [ Kullanıcı / Girdi ] ──> [ Tetikleyici / Hook ] ──> [ Çekirdek Motor ] ──> [ Çıktı / Log ]
-  ```
-- **Arayüz Önizlemesi:** Web veya arayüz projelerinde ortalanmış bir ekran görüntüsü (`assets/preview.png`) yer alır.
-- **Kritik Mimari Metrikleri:** Varsa bellek tüketimi, tepki süresi veya soğuk başlangıç gibi somut ölçüm değerleri belirtilir.
+### 3.1. Architecture and Preview
+- **ASCII Flow Diagram:** Show inputs, triggers, core engine, and outputs with clean boxes and arrows.
+- **UI Preview:** For web/UI projects, include a centered screenshot (`assets/preview.png`).
+- **Measured Metrics:** Include concrete measured metrics (memory, latency, cold start) where relevant.
 
-### 3.2. Temel Yetenekler ve Özellikler (Key Features)
-- Maddeler halinde listelenir.
-- Format kuralı: `* **Kalın Özellik Başlığı:** Özelliğin somut açıklaması ve getirdiği teknik avantaj.`
-- Soyut vaatler yerine somut yetenekler yazılır.
+### 3.2. Key Capabilities
+- Bulleted list formatted as: `* **Bold Capability Title:** Concrete behavior and technical benefit.`
 
-### 3.3. Teknoloji Yığını ve Gereksinimler (Tech Stack & Prerequisites)
-- Çatı (Framework), paket yöneticisi, dil sürümleri.
-- Varsa özel donanım veya işletim sistemi gereksinimleri.
+### 3.3. Tech Stack and Requirements
+- Languages, runtimes, package managers, OS/hardware requirements.
 
-### 3.4. Kurulum ve Hızlı Başlangıç (Installation & Quick Start)
-- Kod blokları içinde numaralı ve adım adım terminal komutları:
-  1. Klonlama ve dizine girme
-  2. Bağımlılık kurulumu (`make install` veya ilgili paket yöneticisi)
-  3. Çalıştırma (`make run` veya `make dev`)
+### 3.4. Installation and Quick Start
+- Numbered, copy-pasteable commands in code blocks: clone, install (`just install` / `make install`), run (`just run` / `make run`).
 
-### 3.5. Yapılandırma (Configuration Guide)
-- `config.example.yaml` şablonundan `config.yaml` oluşturulduğu (`make install` ya da elle kopyalama) ve `config.yaml`'ın repoya girmediği.
-- Öncelik kuralının hatırlatılması: `Ortam Değişkeni (ENV) > config.yaml > Varsayılan`.
-- Hassas anahtarların asla buraya yazılmayacağı, ortam değişkeni üzerinden besleneceği uyarısı.
+### 3.5. Configuration
+- State that `config.example.yaml` is tracked while local `config.yaml` is gitignored.
+- Remind precedence: `Environment Variable (ENV) > config.yaml > In-Code Default`.
+- State that secrets never enter `config.yaml` (ENV or `.env` only).
 
-### 3.6. Kullanım ve Komutlar (Usage & CLI Reference)
-- Varsa CLI bayrakları (`--dry-run`, `--status`, `--list`).
-- `Makefile` üzerinden çalıştırılabilecek temel komutların listesi.
+### 3.6. Usage and Commands
+- CLI flags (`--dry-run`, `--status`, `--list`) and task runner targets (`just` / `make`).
 
-### 3.7. Güvenlik, Gizlilik ve Kırmızı Çizgiler (Safety & Privacy)
-- Projenin kritik güvenlik kuralları (örn: yetkisiz işlem yapmama, gizli anahtar sızdırmama, yerel verileri dışarı aktarmama).
+### 3.7. Safety and Red Lines
+- Non-negotiable project guardrails (permissions, zero secret leaks, cleanup).
 
-### 3.8. Proje Yapısı — Ana Dizin (Project Layout)
-Yalnızca **ana dizindeki** dosya ve klasörler tanımlanır; alt klasörlerin haritası `docs/STRUCTURE.md`'dedir (her projede zorunlu).
-- Bölüm, `docs/STRUCTURE.md`'ye atıf veren tek cümleyle başlar.
-- Her öğe **link verilerek** madde halinde yazılır: ``- [`dosya`](./dosya) — tek cümle görevi.``
-- Klasör maddesi tek cümleyle klasörün işini anlatır; içindeki önemli belge veya yollar altına **girintili ve linkli alt maddeler** olarak yazılır (her biri tek cümle).
-- Kod bloğu veya ağaç çizimi kullanılmaz; ağaç `docs/STRUCTURE.md`'nin işidir.
+### 3.8. Project Structure (Root)
+Covers **only** root-level files and folders; full layout belongs in `docs/STRUCTURE.md`.
+- Start with one sentence linking to [`docs/STRUCTURE.md`](../STRUCTURE.md).
+- Link every item: ``- [`file`](./file) — one-sentence role.``
+- Use indented linked sub-bullets for key files inside a folder. Do not use ASCII trees here.
 
-```markdown
-## 8. Proje Yapısı (Ana Dizin)
-
-Tüm klasörlerin ve önemli dosyaların haritası için: [`docs/STRUCTURE.md`](./docs/STRUCTURE.md).
-
-- [`Makefile`](./Makefile) — [Dosyanın işi, tek cümle.]
-- [`src/`](./src/) — [Klasörün işi, tek cümle.]
-    - [`main.py`](./src/main.py) — [Bu dosyanın işi, tek cümle.]
-- [`docs/`](./docs/) — Tüm çalışma belgeleri ve kurallar.
-    - [`TODO.md`](./docs/TODO.md) — Giriş kapısı: Bağlam Çapası, Hızlı Giriş, aktif sprint.
-    - [`ASK.md`](./docs/ASK.md) — Açık sorular ve Karara Bağlananlar kapısı.
-    - [`NOTES.md`](./docs/NOTES.md) — Teknik bellek.
-    - [`STRUCTURE.md`](./docs/STRUCTURE.md) — Tüm klasörlerin ve önemli dosyaların haritası.
-    - [`TODO.DONE.md`](./docs/TODO.DONE.md) — Yapılan işlerin kanıtlı haritası.
-    - [`ASKED/`](./docs/ASKED/) — Cevaplanmış soruların kalıcı karar kayıtları.
-    - [`standards/`](./docs/standards/) — Kural belgeleri ve kontrol listeleri.
-```
-
-### 3.9. Lisans (License)
-- Lisans türü (örn: MIT).
-- Geliştirici veya organizasyon bilgisi.
+### 3.9. License
+- License type (e.g., MIT) and author/organization attribution.
 
 ---
 
-## 4. Yazım ve Biçimlendirme İlkeleri
+## 4. Writing and Formatting Principles
 
-1. **Sıfır Dolgu:** Okuyucuyu boğan gereksiz giriş cümleleri yazılmaz; doğrudan çekirdeğe girilir.
-2. **Görsel Hizalama:** Tablolar ve şemalar hizalı tutulur.
-3. **Komut Bloklarında Açıklama:** Her komut bloğunun üstüne veya içine `# Açıklama` satırı eklenir.
-4. **Simgesiz ve Sade Tasarım:** Dosyalarda emoji ve simge kalabalığı yapılmaz; temiz, profesyonel Markdown sözdizimi kullanılır.
+1. **Zero Filler:** Skip verbose preambles; get straight to facts.
+2. **Visual Alignment:** Keep Markdown tables and diagrams cleanly aligned.
+3. **Commented Commands:** Add a `# description` comment above or inside command blocks.
+4. **Clean Markdown:** Avoid emoji clutter; keep prose crisp and professional.

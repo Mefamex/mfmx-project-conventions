@@ -1,102 +1,97 @@
-# Pre-Push Checklist (Push Öncesi Kontrol Listesi)
+# Pre-Push Checklist
 
-> **Temel İlke:** "Commit serbesttir; ancak `git push` kesinlikle kullanıcı iznine ve eksiksiz doğrulamaya tabidir."  
-> Bu kontrol listesi; geliştiricilerin ve yapay zekâ kodlama ajanlarının (Antigravity, Claude Code, Cursor vb.) yerel commitleri uzak depoya (remote) göndermeden önce tamamlaması gereken **nihai doğrulama ve emniyet kapısıdır**.  
-> Uzak depoya gönderilen her hatalı commit; CI/CD kaynaklarını tüketir, bulut faturalarını şişirir ve paylaşılan dallarda çalışan tüm ekibin akışını kesintiye uğratır.
+> **Core Principle:** *"Local commits are free, but `git push` requires explicit user approval and full verification."*  
+> Final safety gate before publishing local commits to a remote repository. Broken pushes waste CI minutes and disrupt shared branches.
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
-
----
-
-## 1. Altın Kural: Kullanıcı Onayı ve Gatekeeping
-*Yapay zekâ ajanları ve otonom süreçler için değişmez güvenlik kuralıdır:*
-
-- [ ] **Kullanıcı Onayı Alındı:** **Hiçbir AI ajanı açık kullanıcı onayı almadan `git push` çalıştıramaz.** Kullanıcıya yapılacak push'un kapsamı ve dal adı bildirilip açık onay ("Push edebilirsin") istendi.
-- [ ] **Hedef Dal Bildirildi:** Push edilecek dal (`main` dahil) kullanıcıya açıkça söylendi. Ekip projelerinde korumalı dallara (`main`, `production`, `release/*`) doğrudan push yerine özellik dalı + PR / MR kullanılır; tek kişilik projelerde onaylı `main` push serbesttir.
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
-## 2. Dal ve Çalışma Alanı Senkronizasyonu (Branch & Stash Hygiene)
-*"Localimde çalışıyordu ama CI'da patladı" felaketlerini önler:*
+## 1. Golden Rule: User Approval and Gatekeeping
+*Non-negotiable rule for AI agents and autonomous workflows:*
 
-- [ ] **Doğru Dal Doğrulandı:** `git branch --show-current` çıktısı hedeflenen geliştirme dalını işaret ediyor.
-- [ ] **Çalışma Ağacı Tertemiz:** `git status` çıktısında unutulmuş, sahnelenmemiş veya `untracked` bırakılmış kritik dosya yok. Kodun çalışması için gereken tüm yeni dosyalar commit edildi.
-- [ ] **Uzak Dal İle Senkron:** `git fetch origin` yapıldı; yerel dal uzak dalın gerisinde kalmadı. Olası çakışmalar (merge conflicts) uzak depoya basılmadan önce yerelde çözüldü.
-
----
-
-## 3. Derin Doğrulama ve CI Eşitliği (Full Verification Suite)
-*Pre-push aşaması yalnızca hızlı linting ile yetinmez; CI ortamında çalışacak tüm aşamaları yerelde simüle eder:*
-
-- [ ] **Tüm Birim ve Entegrasyon Testleri Başarılı:** `make test` sıfır hatayla geçti (tüm testler passed, exit code 0).
-- [ ] **Statik Tip Denetimi Temiz:** `tsc --noEmit`, `mypy .`, `cargo check` gibi derin tip kontrolleri sıfır hata verdi.
-- [ ] **Üretim Derlemesi (Build) Başarılı:** `make build` (veya `npm run build`, `go build`, `cargo build --release`) hatasız tamamlandı; derleme hatası veya eksik paket kalıntısı yok.
-- [ ] **Canlı Çalışma Doğrulaması (Smoke Test):** Uygulama yerelde ayağa kalkıyor mu? Temel uç nokta veya CLI komutu beklendiği gibi yanıt veriyor mu?
+- [ ] **Explicit User Approval Obtained:** **No AI agent may run `git push` without explicit user approval.** State the target branch and scope clearly and wait for approval.
+- [ ] **Target Branch Confirmed:** In team repos, push to a feature branch and open a PR instead of pushing directly to `main`, `production`, or `release/*`. In solo repos, approved pushes to `main` are allowed.
 
 ---
 
-## 4. Git Geçmişi ve Commit Hijyeni (History Sanity)
-*Uzak depoya basılacak commit geçmişinin temiz ve okunabilir olması gerekir:*
+## 2. Branch and Working Tree Sync
+*Prevents "worked on my machine, broke CI" failures:*
 
-- [ ] **Gönderilecek Commitler İncelendi:** `git log origin/<hedef-dal>..HEAD --stat` veya `git log --oneline -n 5` ile sadece gönderilmek istenen commitlerin listede olduğu doğrulandı.
-- [ ] **Geçici ve Tembel Commitler Ayıklandı:** Geliştirme esnasında atılmış "wip", "deneme", "fix typo", "temp" gibi dağınık commitler varsa `git rebase -i` ile squash edilip temizlendi.
-- [ ] **Yerel / Gizli Dosya Geçmişte Yok:** `git log --all --name-only --format= | grep -E '\.local(\.|$)' | grep -v '\.example\.'` boş dönüyor; gizli not dosyası geçmişe hiç girmedi. (Girdiyse geçmiş temizlenmeden push yapılamaz.)
-- [ ] **Tarihsel Sızıntı Kontrolü:** Önceki bir commit'te yanlışlıkla eklenip bir sonraki commit'te silinmiş gizli bir anahtar (secret/token) yok. (Varsa git geçmişi temizlenmeden push yapılamaz).
-
----
-
-## 5. Yıkıcı Eylem Koruması (Force Push Safeguards)
-*Ekip çalışmasını ve üretim dallarını yok eden tehlikeli parametrelerin engellenmesi:*
-
-- [ ] **`--force` Kesinlikle Yasak:** Açık ve acil bir felaket kurtarma talimatı olmadıkça `git push --force` veya `-f` kullanılmıyor.
-- [ ] **İstisnai Rebase Durumu:** Yalnızca tek kişinin çalıştığı özel özellik dalında rebase sonrası geçmiş güncelleniyorsa, körlemesine `--force` yerine mutlaka `--force-with-lease` kullanılıyor.
+- [ ] **Correct Branch:** `git branch --show-current` matches the intended branch.
+- [ ] **Clean Working Tree:** `git status` shows no forgotten, unstaged, or untracked required files.
+- [ ] **Synced with Remote:** `git fetch origin` run; local branch is not behind remote and any conflicts are resolved locally.
 
 ---
 
-## 6. MFMX Proje Standartları Uyumu (Repo Conventions Compliance)
-*Proje, [MFMX Project Conventions](https://github.com/Mefamex/mfmx-project-conventions) deposunda tanımlanan tüm mimari kurallara ve dosya standartlarına tam uyum sağlamalıdır:*
+## 3. Deep Verification and CI Parity
+*Mirror CI locally before pushing:*
 
-- [ ] **Merkezi Standart Deposu Denetlendi:** [https://github.com/Mefamex/mfmx-project-conventions](https://github.com/Mefamex/mfmx-project-conventions) deposundaki tüm çekirdek dosya kuralları incelendi; projenin bu kuralların hiçbirini ihlal etmediği teyit edildi.
-- [ ] **TODO & DONE Çapası:** [`TODO.md`](../TODO.md) başındaki Context Anchor (Bağlam Çapası) güncel; tamamlanan görevler doğrulama komutu/test kanıtı (exit code 0) ile [`docs/TODO.DONE.md`](../TODO.DONE.md)'ye ters kronolojik olarak aktarıldı (15 kaydı geçtiyse eskiler `docs/archive/todo.done/YYYY-MM.md` altına taşındı).
-- [ ] **Mühendislik Belleği (`NOTES.md`):** Karşılaşılan kritik platform tuzakları, ölçülmüş sistem limitleri veya elenen alternatifler [`NOTES.md`](../NOTES.md) içine diske sabitlendi.
-- [ ] **Soru ve Karar Kuyruğu (`ASK.md`):** Açık mimari ikilemler veya ajanın otonom aldığı tercihler (`Kendi Kararım`) [`ASK.md`](../ASK.md) dosyasına gerekçeleriyle kaydedildi; tahminle koda girilmedi. Cevaplanan sorular `docs/ASKED/<konu>.md` dosyasına işlendi, Karara Bağlananlar listesi güncel ve cevaplananlar `ASK.md`'den kaldırıldı.
-- [ ] **Gizli Notlar (`docs/NOTES.local.md`):** Dosya commit'lenmedi; içeriği izlenen hiçbir dosyaya, commit mesajına, PR açıklamasına veya CHANGELOG'a taşınmadı / özetlenmedi.
-- [ ] **Kaskad Yapılandırma (`config.example.yaml`):** Repoda yalnızca `config.example.yaml` izleniyor, gerçek `config.yaml` `.gitignore`'da; yeni ayar eklendiyse şablona da eklendi. Sıfır gizli anahtar (secret/token) kuralına uyuldu; birimli isimlendirme (`timeout_sec` vb.) ve ENV > config.yaml > varsayılan hiyerarşisi korundu.
-- [ ] **Standart Makefile:** 6 zorunlu yaşam döngüsü hedefi (`install`, `reinstall`, `update`, `run`, `clean`, `remove`) tanımlı ve tek başına `make` yazıldığında yardım menüsü dökülüyor.
-- [ ] **Git & README Standartları:** [`GIT_STANDARDS.md`](./GIT_STANDARDS.md) (Conventional Commits, atomik commit) ve [`README.STANDARDS.md`](./README.STANDARDS.md) (meta tablosu, başlık sırası) kurallarına eksiksiz uyuldu.
-- [ ] **Yapı Haritası (`docs/STRUCTURE.md`):** Klasör eklendiyse, silindiyse veya adı değiştiyse [`docs/STRUCTURE.md`](../STRUCTURE.md) aynı commit'te güncellendi; README'deki Proje Yapısı (Ana Dizin) bölümü kökteki değişikliği yansıtıyor.
-- [ ] **Özellik Belgeleri (`docs/features/`, kullanılıyorsa):** Davranışı, ayarı, sınırı veya test yolu değişen her özelliğin dosyası aynı commit'te güncellendi; eklenen, adı değişen veya kaldırılan özellik [`docs/features/README.md`](../features/README.md) dizinine işlendi. `*.local.md` gizli kısımları commit'lenmedi ve içerikleri dışarı taşınmadı.
-- [ ] **Dokümantasyon Güncelliği:** Eklenen yeni parametreler, API rotaları veya ortam değişkenleri [`README.md`](../../README.md) içine yansıtıldı; kullanıcıyı etkileyen değişiklikler [`CHANGELOG.md`](../../CHANGELOG.md) dosyasının en üstüne özetlendi.
+- [ ] **Tests Pass:** `just test` / `make test` passes with exit code 0.
+- [ ] **Type Check Clean:** `tsc --noEmit`, `mypy .`, `cargo check`, etc. pass with zero errors.
+- [ ] **Production Build Succeeds:** `just build` / `make build` completes cleanly.
+- [ ] **Smoke Test:** Application boots locally and key entrypoint/endpoint responds as expected.
 
 ---
 
-## 7. Push Öncesi Standart Komut Seti
+## 4. Git History Hygiene
+*Published history must stay clean and auditable:*
 
-Push komutunu vermeden önce terminalinizde sırayla şu adımları izleyin:
+- [ ] **Outgoing Commits Inspected:** `git log @{upstream}..HEAD --stat` (or `git log --oneline -n 10`) lists only intended commits.
+- [ ] **Draft Commits Cleaned:** Any messy *"wip"*, *"temp"*, *"fix typo"* commits squashed via `git rebase -i`.
+- [ ] **No Private/Local Files in History:** `git log --all --name-only --format= | grep -E '\.local(\.|$)' | grep -v '\.example\.'` returns empty.
+- [ ] **No Historical Secret Leaks:** No secret was added in one commit and deleted in the next (if so, rewrite history and rotate credentials before pushing).
+
+---
+
+## 5. Destructive Action Safeguards
+
+- [ ] **No `--force`:** Never run `git push --force` or `-f` without explicit emergency instruction.
+- [ ] **Personal Rebase Exception:** Only on a personal feature branch after rebase, use `--force-with-lease` (never bare `--force`).
+
+---
+
+## 6. MFMX Project Conventions Compliance
+*Verify compliance with [MFMX Project Conventions](https://github.com/Mefamex/mfmx-project-conventions) for every active module in this project:*
+
+- [ ] **`TODO.md` & `TODO.DONE.md`:** Context Anchor is current; finished items moved to [`docs/TODO.DONE.md`](../TODO.DONE.md) with repeatable command + short result (archived to `docs/archive/todo.done/YYYY-MM.md` once > 15 items).
+- [ ] **`NOTES.md`:** New constraints, measured limits, and rejected paths pinned to [`docs/NOTES.md`](../NOTES.md) (obsolete entries archived once > ~250–300 lines).
+- [ ] **`ASK.md` & `ASKED/` (if used):** Open dilemmas logged; answered questions moved to `docs/ASKED/<topic>.md` and Decided Gate updated.
+- [ ] **Private Notes (`docs/NOTES.local.md`):** Not committed; zero content leaked into tracked files, commits, PRs, or CHANGELOG.
+- [ ] **Config (`config.example.yaml`, if used):** Only template tracked; new settings reflected in template; zero secrets; explicit units (`timeout_sec`, etc.).
+- [ ] **Task Runner (`justfile` or `Makefile`, if used):** 6 mandatory lifecycle targets defined and help output works.
+- [ ] **Git & README Standards:** [`GIT_STANDARDS.md`](./GIT_STANDARDS.md) and [`README.STANDARDS.md`](./README.STANDARDS.md) followed.
+- [ ] **Structure Map (`docs/STRUCTURE.md`):** Updated in the same commit if folders or key entry points changed.
+- [ ] **Feature Docs (`docs/features/`, if used):** Updated in the same commit for any changed feature; index table current; `*.local.md` untouched by Git.
+- [ ] **Docs & CHANGELOG:** User-facing changes summarized at the top of [`CHANGELOG.md`](../../CHANGELOG.md) and reflected in [`README.md`](../../README.md).
+
+---
+
+## 7. Standard Pre-Push Command Sequence
 
 ```bash
-# 1. Çalışma ağacının temiz olduğunu doğrulayın
+# 1. Confirm clean working tree
 git status
 
-# 2. Gönderilecek commit listesini ve değişen dosyaları görün
-git log @{upstream}..HEAD --stat    # upstream yoksa: git log --oneline -n 10
+# 2. Review outgoing commits and changed files
+git log @{upstream}..HEAD --stat    # if no upstream: git log --oneline -n 10
 
-# 3. Derin doğrulama ve test paketini yerelde çalıştırın
-make verify    # veya make test && make build
+# 3. Run full local verification
+just verify    # or make verify
 
-# 4. KULLANICI ONAYI ALINDIKTAN SONRA güvenli push çalıştırın
+# 4. AFTER EXPLICIT USER APPROVAL, push safely
 git push origin $(git branch --show-current)
 ```
 
 ---
 
-## 8. Versiyonlanan Git Pre-Push Kancası (`.githooks/pre-push`)
+## 8. Versioned Git Pre-Push Hook (`.githooks/pre-push`)
 
-Push kancası repoda versiyonlanan [`.githooks/pre-push`](../../.githooks/pre-push) dosyasında tutulur ve `git config core.hooksPath .githooks` ile etkinleştirilir (`make install` otomatik yapar).
+Use the versioned [`.githooks/pre-push`](../../.githooks/pre-push) activated via `git config core.hooksPath .githooks` (automated by `just install` / `make install`).
 
-- Kanca, push edilen hedef dalları Git'in stdin'den verdiği listeden okur (`git push origin HEAD:main` gibi dolaylı push'lar da yakalanır).
-- Korumalı dal listesi varsayılan olarak **boştur**; ekip projelerinde `PROTECTED_BRANCHES` değişkeniyle açılır:
+- Reads target refs from Git stdin (catches indirect pushes like `git push origin HEAD:main`).
+- Protected branches default to **empty** (solo-friendly); enable in team repos via:
   ```bash
   export PROTECTED_BRANCHES="main master production"
   ```
-- Push öncesi `Makefile`'da `verify` (yoksa `test`) hedefini çalıştırır. Büyük projelerde `lefthook` veya `pre-commit` framework'ü ile de yönetilebilir.
+- Runs `verify` (or `test`) before allowing the push. Larger teams can manage hooks with `lefthook` or `pre-commit`.

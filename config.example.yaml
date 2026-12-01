@@ -1,46 +1,45 @@
 # =============================================================================
-# [Proje Adı] — Yapılandırma Şablonu (config.example.yaml)
+# [Project Name] — Configuration Template (config.example.yaml)
 #
-# KULLANIM: Bu dosya repoda izlenen şablondur. Gerçek ayarlar "config.yaml" adlı
-#           kopyasında tutulur; "config.yaml" .gitignore'dadır ve repoya girmez.
-#           "make install" config.yaml yoksa bu dosyayı kopyalayarak oluşturur.
+# USAGE: This file is the tracked template. Real settings live in `config.yaml`,
+#        which is gitignored and never enters the repository.
+#        `just install` / `make install` copies this file to `config.yaml` if missing.
 #
-# YAPILANDIRMA FELSEFESİ VE ÖNCELİK SIRASI:
-# 1. Ortam Değişkenleri (ENV)    -> [EN YÜKSEK] Çalışma anında verilenler (Örn: APP_SYSTEM_TIMEOUT_SEC=30)
-# 2. config.yaml Değerleri        -> [ORTA] Projeye özel çalışma ayarları
-# 3. Kod İçi Dahili Varsayılan   -> [EN DÜŞÜK] Dosya silinse bile çökmeyi önleyen emniyet değerleri
+# PRECEDENCE ORDER (12-Factor):
+# 1. Environment Variables (ENV) -> [HIGHEST] Runtime overrides (e.g. APP_SYSTEM_TIMEOUT_SEC=30)
+# 2. config.yaml Values          -> [MEDIUM]  Project/environment-specific settings
+# 3. In-Code Defaults            -> [LOWEST]  Safe fallbacks even if config.yaml is absent
 #
-# GELİŞTİRİCİ VE AI AJANLARI İÇİN KURALLAR:
-# - GİZLİLİK YASAĞI: API anahtarları, şifreler veya gizli tokenlar ASLA buraya yazılmaz;
-#   doğrudan ortam değişkeninden (ENV) veya .env dosyasından okunmalıdır.
-# - BİRİM STANDARDI: Süre ve boyut belirten alanlarda birim mutlaka ada eklenmelidir
-#   (örn: timeout_sec, delay_ms, max_size_mb, cache_ttl_sec).
-# - GÜVENLİ VARSAYILAN: Proje taze klonlandığında bu dosya düzenlenmeden çalıştırıldığında
-#   sistem güvenli/zararsız varsayılanlarla ayağa kalkmalıdır.
-# - ALAN AÇIKLAMASI: Her ayarın üstünde ne işe yaradığı ve onu ezen ortam değişkeni yazılmalıdır.
-# - ENV ADLANDIRMA: <ÖNEK>_<BÖLÜM>_<ANAHTAR>, tamamı büyük harf.
-#   Örn: system.timeout_sec -> APP_SYSTEM_TIMEOUT_SEC (APP yerine proje önekini kullanın).
-# - ANAHTAR DİLİ: Anahtarlar İngilizce ve snake_case yazılır; açıklamalar Türkçe olabilir.
+# RULES FOR DEVELOPERS AND AI AGENTS:
+# - ZERO SECRETS: Never store API keys, passwords, or tokens here; read them from
+#   environment variables (ENV) or a gitignored `.env` file.
+# - EXPLICIT UNITS: Always include units in duration and size field names
+#   (e.g. timeout_sec, delay_ms, max_size_mb, cache_ttl_sec).
+# - SAFE DEFAULTS: A fresh clone must start safely without editing this file.
+# - FIELD COMMENTS: Document what each setting does and which ENV variable overrides it.
+# - ENV NAMING: <PREFIX>_<SECTION>_<KEY> in UPPER_SNAKE_CASE.
+#   Example: system.timeout_sec -> APP_SYSTEM_TIMEOUT_SEC (replace APP with your project prefix).
+# - KEY STYLE: English snake_case for all keys.
 #
-# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there.
 # =============================================================================
 
-# --- 1. SİSTEM AYARLARI ---
+# --- 1. SYSTEM SETTINGS ---
 system:
-  # Ayarın açıklaması ve kabul edilen değerler
-  # Ortam değişkeni: APP_SYSTEM_EXAMPLE_SETTING
+  # Description of the setting and accepted values
+  # Environment variable: APP_SYSTEM_EXAMPLE_SETTING
   example_setting: "default_value"
 
-  # Süre belirten alanlarda birim (_sec, _ms, _min) mutlaka ada eklenir
-  # Ortam değişkeni: APP_SYSTEM_TIMEOUT_SEC
+  # Duration fields must carry their unit (_sec, _ms, _min) in the key name
+  # Environment variable: APP_SYSTEM_TIMEOUT_SEC
   timeout_sec: 10
 
-# --- 2. GÜNLÜK VE LOGLAMA ---
+# --- 2. LOGGING ---
 logging:
-  # Detay seviyesi: DEBUG, INFO, WARN, ERROR
-  # Ortam değişkeni: APP_LOGGING_LEVEL
+  # Verbosity level: DEBUG, INFO, WARN, ERROR
+  # Environment variable: APP_LOGGING_LEVEL
   level: "INFO"
 
-  # Log dosyalarının tutulacağı hedef dizin
-  # Ortam değişkeni: APP_LOGGING_LOG_DIR
+  # Target directory for log files
+  # Environment variable: APP_LOGGING_LOG_DIR
   log_dir: "logs"

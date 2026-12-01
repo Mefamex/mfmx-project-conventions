@@ -1,115 +1,115 @@
 # =============================================================================
-# [Proje Adı] — justfile (Platform Bağımsız Görev Çalıştırıcı)
+# [Project Name] — justfile (Cross-Platform Task Runner)
 #
-# Windows (WSL gerektirmez), macOS ve Linux'ta tek ikili ile çalışır: https://just.systems
-# Terminalde sadece `just` yazıldığında tüm komutları açıklamalarıyla listeler.
+# Runs natively on Windows (no WSL required), macOS, and Linux: https://just.systems
+# Running plain `just` lists all available recipes with descriptions.
 #
-# ZORUNLU YAŞAM DÖNGÜSÜ HEDEFLERİ (Makefile ile birebir aynı):
+# MANDATORY LIFECYCLE TARGETS (same 6 targets as Makefile):
 # [install, reinstall, update, run, clean, remove]
 #
-# KOPYALAYANLAR İÇİN NOTLAR:
-# 1. Projede `justfile`, `Makefile` veya yığının kendi runner'ından (package.json vb.)
-#    YALNIZCA BİRİNİ seçin; ikisini birden tutmak gerekmez.
-# 2. Boş şablondaki `just verify` çıktısı bir KANIT DEĞİLDİR; her hedefi projenizin
-#    gerçek komutuyla doldurun.
+# NOTES FOR ADOPTERS:
+# 1. Pick ONE runner per project (`justfile`, `Makefile`, or your stack's native
+#    runner). Do not maintain duplicates.
+# 2. Running `just verify` on an unfilled template is NOT evidence; replace every
+#    `# [...]` placeholder with your stack's real command.
 #
-# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there.
 # =============================================================================
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
-# Mevcut komutları ve açıklamalarını listeler
+# List available commands and descriptions
 default:
     @just --list
 
-# --- 1. KURULUM VE YAŞAM DÖNGÜSÜ (Zorunlu Hedefler) ---
+# --- 1. SETUP & LIFECYCLE (Mandatory Targets) ---
 
-# Bağımlılıkları ilk kez kurar, şablon dosyaları kopyalar ve Git hook'larını etkinleştirir
+# Install dependencies, copy local templates, and enable Git hooks
 [unix]
 install:
-    @test -f config.yaml || ! test -f config.example.yaml || { cp config.example.yaml config.yaml && echo "==> config.yaml oluşturuldu."; }
-    @test -f .env || ! test -f .env.example || { cp .env.example .env && echo "==> .env oluşturuldu; gerçek değerleri yalnızca .env'e yazın."; }
-    @test -f docs/NOTES.local.md || ! test -f docs/NOTES.local.example.md || { cp docs/NOTES.local.example.md docs/NOTES.local.md && echo "==> docs/NOTES.local.md oluşturuldu."; }
-    @test ! -d .githooks || ! test -d .git || { git config core.hooksPath .githooks && echo "==> Git hook'ları etkinleştirildi (core.hooksPath = .githooks)."; }
-    @echo "==> Bağımlılıklar yükleniyor..."
-    # [Kurulum komutunu buraya yazın: uv sync / pnpm install / go mod download]
+    @test -f config.yaml || ! test -f config.example.yaml || { cp config.example.yaml config.yaml && echo "==> Created config.yaml."; }
+    @test -f .env || ! test -f .env.example || { cp .env.example .env && echo "==> Created .env; write real values only in .env."; }
+    @test -f docs/NOTES.local.md || ! test -f docs/NOTES.local.example.md || { cp docs/NOTES.local.example.md docs/NOTES.local.md && echo "==> Created docs/NOTES.local.md."; }
+    @test ! -d .githooks || ! test -d .git || { git config core.hooksPath .githooks && echo "==> Enabled Git hooks (core.hooksPath = .githooks)."; }
+    @echo "==> Installing dependencies..."
+    # [Add install command: uv sync / pnpm install / go mod download]
 
 [windows]
 install:
-    @if (!(Test-Path config.yaml) -and (Test-Path config.example.yaml)) { Copy-Item config.example.yaml config.yaml; Write-Host "==> config.yaml oluşturuldu." }
-    @if (!(Test-Path .env) -and (Test-Path .env.example)) { Copy-Item .env.example .env; Write-Host "==> .env oluşturuldu; gerçek değerleri yalnızca .env'e yazın." }
-    @if (!(Test-Path docs/NOTES.local.md) -and (Test-Path docs/NOTES.local.example.md)) { Copy-Item docs/NOTES.local.example.md docs/NOTES.local.md; Write-Host "==> docs/NOTES.local.md oluşturuldu." }
-    @if ((Test-Path .githooks) -and (Test-Path .git)) { git config core.hooksPath .githooks; Write-Host "==> Git hook'ları etkinleştirildi (core.hooksPath = .githooks)." }
-    @Write-Host "==> Bağımlılıklar yükleniyor..."
-    # [Kurulum komutunu buraya yazın: uv sync / pnpm install / go mod download]
+    @if (!(Test-Path config.yaml) -and (Test-Path config.example.yaml)) { Copy-Item config.example.yaml config.yaml; Write-Host "==> Created config.yaml." }
+    @if (!(Test-Path .env) -and (Test-Path .env.example)) { Copy-Item .env.example .env; Write-Host "==> Created .env; write real values only in .env." }
+    @if (!(Test-Path docs/NOTES.local.md) -and (Test-Path docs/NOTES.local.example.md)) { Copy-Item docs/NOTES.local.example.md docs/NOTES.local.md; Write-Host "==> Created docs/NOTES.local.md." }
+    @if ((Test-Path .githooks) -and (Test-Path .git)) { git config core.hooksPath .githooks; Write-Host "==> Enabled Git hooks (core.hooksPath = .githooks)." }
+    @Write-Host "==> Installing dependencies..."
+    # [Add install command: uv sync / pnpm install / go mod download]
 
-# Kurulu ortamı kaldırıp sıfırdan tertemiz yeniden kurar
+# Remove environment and perform a clean reinstall
 reinstall: remove install
-    @echo "==> Temiz yeniden kurulum tamamlandı."
+    @echo "==> Clean reinstall complete."
 
-# Bağımlılıkları ve kütüphaneleri en son kararlı sürüme günceller
+# Update dependencies to latest compatible versions
 update:
-    @echo "==> Bağımlılıklar güncelleniyor..."
-    # [uv lock --upgrade / pnpm update / go get -u ./...]
+    @echo "==> Updating dependencies..."
+    # [Add update command: uv lock --upgrade / pnpm update / go get -u ./...]
 
-# Kurulu bağımlılıkları, sanal ortamı ve çıktıları tamamen kaldırır
+# Remove installed dependencies, virtual environments, and build outputs
 [unix]
 remove:
-    @echo "==> Ortam ve bağımlılıklar kaldırılıyor..."
+    @echo "==> Removing environment and build artifacts..."
     rm -rf node_modules .venv venv dist build
-    @echo "Kaldırma işlemi tamamlandı."
+    @echo "Removal complete."
 
 [windows]
 remove:
-    @Write-Host "==> Ortam ve bağımlılıklar kaldırılıyor..."
+    @Write-Host "==> Removing environment and build artifacts..."
     @foreach ($p in @('node_modules','.venv','venv','dist','build')) { if (Test-Path $p) { Remove-Item -Recurse -Force $p } }
-    @Write-Host "Kaldırma işlemi tamamlandı."
+    @Write-Host "Removal complete."
 
-# --- 2. ÇALIŞTIRMA VE GELİŞTİRME ---
+# --- 2. RUN & DEVELOP ---
 
-# Uygulamayı / ana betiği doğrudan çalıştırır
+# Run the application / main entrypoint
 run:
-    @echo "==> Program çalıştırılıyor..."
-    # [uv run python main.py / node index.js / go run .]
+    @echo "==> Running application..."
+    # [Add run command: uv run python main.py / node index.js / go run .]
 
-# Yerel geliştirme ortamını / sunucuyu izleme modunda başlatır
+# Start local development server / watch mode
 dev:
-    @echo "==> Geliştirme modu başlatılıyor..."
-    # [Geliştirme sunucusu komutunu buraya yazın]
+    @echo "==> Starting dev mode..."
+    # [Add dev command]
 
-# --- 3. DENETİM VE DOĞRULAMA ---
+# --- 3. VERIFICATION ---
 
-# Kod stili, sözdizimi ve tip denetimlerini çalıştırır
+# Run linters, format checks, and static type checks
 lint:
-    @echo "==> Statik kod analizi yapılıyor..."
-    # [ruff check . / pnpm run lint / cargo clippy]
+    @echo "==> Running static analysis..."
+    # [Add lint command: ruff check . / pnpm run lint / cargo clippy]
 
-# Birim ve entegrasyon testlerini koşturur
+# Run unit and integration tests
 test:
-    @echo "==> Testler çalıştırılıyor..."
-    # [pytest -v / pnpm test / go test ./...]
+    @echo "==> Running tests..."
+    # [Add test command: pytest -v / pnpm test / go test ./...]
 
-# Commit/Push öncesi tam doğrulama zincirini çalıştırır (lint + test)
+# Run full verification chain before commit/push (lint + test)
 verify: lint test
-    @echo "==> Tüm kontroller başarıyla tamamlandı (ALL_OK)."
+    @echo "==> All checks passed (ALL_OK)."
 
-# --- 4. DERLEME VE TEMİZLİK ---
+# --- 4. BUILD & CLEAN ---
 
-# Üretim derlemesini alır (dist / build / binary)
+# Build production artifacts (dist / build / binary)
 build:
-    @echo "==> Üretim derlemesi alınıyor..."
-    # [pnpm run build / uv build / go build]
+    @echo "==> Building artifacts..."
+    # [Add build command: pnpm run build / uv build / go build]
 
-# Geçici dosyaları, derleme çıktılarını ve önbellekleri temizler
+# Clean temporary files, build artifacts, and caches
 [unix]
 clean:
-    @echo "==> Kalıntılar temizleniyor..."
+    @echo "==> Cleaning temporary files..."
     find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
     rm -rf dist build .pytest_cache .ruff_cache logs/*.log
-    @echo "Temizlik tamamlandı."
+    @echo "Clean complete."
 
 [windows]
 clean:
-    @Write-Host "==> Kalıntılar temizleniyor..."
+    @Write-Host "==> Cleaning temporary files..."
     @foreach ($p in @('dist','build','.pytest_cache','.ruff_cache')) { if (Test-Path $p) { Remove-Item -Recurse -Force $p } }
-    @Write-Host "Temizlik tamamlandı."
+    @Write-Host "Clean complete."

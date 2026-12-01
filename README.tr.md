@@ -98,14 +98,14 @@ cp mfmx-project-conventions/justfile ./projem/        # veya Makefile
 #   b) Karar kuyruğu ve konu bazlı arşiv
 mkdir -p ./projem/docs/ASKED
 cp mfmx-project-conventions/docs/ASK.md ./projem/docs/
-cp mfmx-project-conventions/docs/ASKED/_SABLON.md ./projem/docs/ASKED/
+cp mfmx-project-conventions/docs/ASKED/_TEMPLATE.md ./projem/docs/ASKED/
 #   c) Yapılandırma şablonları, gizli notlar, changelog ve versiyonlanan Git hook'ları
 cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example} ./projem/
 cp mfmx-project-conventions/docs/NOTES.local.example.md ./projem/docs/
 cp -r mfmx-project-conventions/.githooks ./projem/
 #   d) Özellik belgeleri (proje 4+ özelliğe ulaşınca)
 mkdir -p ./projem/docs/features
-cp mfmx-project-conventions/docs/features/{README.md,_SABLON.md} ./projem/docs/features/
+cp mfmx-project-conventions/docs/features/{README.md,_TEMPLATE.md} ./projem/docs/features/
 
 # 4. Görev çalıştırıcıyı yığınınıza göre doldurup yerel dosyaları + Git hook'larını kurun
 cd projem && just install    # veya make install
@@ -194,8 +194,8 @@ Ana dizindeki dosya ve klasörler. Tüm klasörlerin ve önemli dosyaların hari
     - [`NOTES.local.example.md`](./docs/NOTES.local.example.md) — Gizli notlar şablonu; gerçek `docs/NOTES.local.md` repoya girmez.
     - [`STRUCTURE.md`](./docs/STRUCTURE.md) — Ana klasör sınırları ve kritik giriş noktaları haritası (çürümemesi için kısa tutulur).
     - [`TODO.DONE.md`](./docs/TODO.DONE.md) — Son tamamlanan işlerin kanıtlı haritası (kayan pencere: son 10–15 iş; eskiler `docs/archive/todo.done/YYYY-MM.md` altında).
-    - [`ASKED/`](./docs/ASKED/) — Cevaplanmış soruların konu bazlı kalıcı karar kayıtları; şablon: [`_SABLON.md`](./docs/ASKED/_SABLON.md).
-    - [`features/`](./docs/features/) — (İsteğe bağlı) Özellik başına bugünkü hâl belgeleri; dizin: [`README.md`](./docs/features/README.md), şablon: [`_SABLON.md`](./docs/features/_SABLON.md).
+    - [`ASKED/`](./docs/ASKED/) — Cevaplanmış soruların konu bazlı kalıcı karar kayıtları; şablon: [`_TEMPLATE.md`](./docs/ASKED/_TEMPLATE.md).
+    - [`features/`](./docs/features/) — (İsteğe bağlı) Özellik başına bugünkü hâl belgeleri; dizin: [`README.md`](./docs/features/README.md), şablon: [`_TEMPLATE.md`](./docs/features/_TEMPLATE.md).
     - [`standards/`](./docs/standards/) — Nasıl çalışılır: Git standartları, commit / push kontrol listeleri, README standardı.
 
 ---

@@ -1,52 +1,52 @@
 #!/usr/bin/env bash
 # =============================================================================
-# [Proje Adı] — Pre-Commit Hook (.githooks/pre-commit)
+# [Project Name] — Pre-Commit Hook (.githooks/pre-commit)
 #
-# Etkinleştirme: git config core.hooksPath .githooks   (make install otomatik yapar)
-# Not: Yerel hook --no-verify ile atlanabilir; asıl güvenlik kapısı CI'dadır.
+# Activate: git config core.hooksPath .githooks   (automated by `just/make install`)
+# Note: Local hooks can be bypassed with --no-verify; CI is the authoritative gate.
 #
-# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there.
 # =============================================================================
 set -euo pipefail
-export LC_ALL=C   # Türkçe locale'de grep -i "I/ı" eşleşmesini bozar; regex'leri C locale'de çalıştır
+export LC_ALL=C   # Keep regex matching deterministic across locales
 
-echo "==> [Pre-Commit] Kontroller başlatılıyor..."
+echo "==> [Pre-Commit] Running checks..."
 
-# 0. Yerel / gizli dosyalar (*.local, *.local.*) asla commit'lenmez; şablonlar (*.example.*) serbest.
-#    .gitignore'u "git add -f" ile aşan durumu da yakalar.
+# 0. Block private/local files (*.local, *.local.*) even when forced with `git add -f`.
+#    Templates (*.example.*) remain allowed.
 local_files="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)[^/]*\.local(\.[^/]*)?$' | grep -vE '\.example(\.[^/]*)?$' || true)"
 if [ -n "$local_files" ]; then
-    echo "HATA: Yerel/gizli dosya commit'lenemez:"
+    echo "ERROR: Private/local files cannot be committed:"
     printf '  %s\n' $local_files
-    echo "Sahneden çıkarın: git restore --staged <dosya>"
+    echo "Unstage them: git restore --staged <file>"
     exit 1
 fi
 
-# Yalnızca sahnelenen değişikliklerde EKLENEN satırlar (dosya başlıkları hariç)
+# Scan only ADDED lines in staged changes (excluding diff file headers)
 added="$(git diff --cached -U0 --no-color | grep -E '^\+' | grep -vE '^\+\+\+' || true)"
 
-# 1. Gizli anahtar/token kontrolü: gitleaks varsa onu kullan; yoksa açık uyarıyla temel regex fallback
+# 1. Secret scanning: prefer gitleaks; fall back to basic regex with an explicit warning
 if command -v gitleaks >/dev/null 2>&1; then
     gitleaks git --pre-commit --staged --redact --no-banner
 else
-    echo "UYARI: 'gitleaks' kurulu değil; yalnızca temel regex taraması çalışıyor (kolay atlatılabilir). CI'da gitleaks kullanın."
+    echo "WARNING: 'gitleaks' is not installed; running basic regex fallback only (easily bypassed). Mirror secret scanning in CI."
     if grep -Eiq \
         -e "(api[_-]?key|secret[_-]?key|access[_-]?key|private[_-]?key|aws_secret|password|token)[\"']?[[:space:]]*[:=][[:space:]]*[\"']?[A-Za-z0-9/+._-]{16,}" \
         -e "-----BEGIN [A-Z ]*PRIVATE KEY-----" <<<"$added"; then
-        echo "HATA: Sahnelenen değişikliklerde olası gizli anahtar tespit edildi!"
-        echo "Lütfen 'git diff --staged' komutunu inceleyin."
+        echo "ERROR: Potential secret detected in staged changes!"
+        echo "Inspect your diff: git diff --staged"
         exit 1
     fi
 fi
 
-# 2. Debug artıkları (yalnızca uyarı; commit'i durdurmaz)
+# 2. Debug leftovers (warning only; does not block commit)
 if grep -Eq "(console\.log\(|debugger;|breakpoint\(\)|binding\.pry|dd\()" <<<"$added"; then
-    echo "UYARI: Sahnelenen değişikliklerde debug ifadeleri var. Bilinçli değilse temizleyin."
+    echo "WARNING: Debug statements found in staged changes. Remove them if unintended."
 fi
 
-# 3. Hızlı lint denetimi (Makefile'da lint hedefi varsa)
+# 3. Fast lint check (if Makefile defines a lint target)
 if [ -f Makefile ] && grep -q "^lint:" Makefile; then
     make lint
 fi
 
-echo "==> [Pre-Commit] Tüm kontroller temiz. Commit oluşturuluyor."
+echo "==> [Pre-Commit] All checks passed."

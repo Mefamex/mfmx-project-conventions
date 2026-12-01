@@ -1,81 +1,81 @@
-# TODO — [Proje Adı]
+# TODO — [Project Name]
 
-> **Bağlam ve Amaç (Context Anchor):**
-> [Projenin çekirdek amacı, nihai çıktısı ve anlık odak noktası (2-3 net cümle). Ajan her oturumda ilk burayı okur.]
+> **Context Anchor:**
+> [Core purpose of the project, final deliverable, and current focus in 2–3 clear sentences. Agents read this first in every session.]
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
-
----
-
-## Ajan ve Geliştirici Kuralları
-
-- **Sıralı İlerleme:** Aktif sprint listesini yukarıdan aşağıya takip et; kapsama girmeyen yan işlere dallanma.
-- **Tahmin Yasak:** Varsayımla koda girme; açık kararları `ASK.md` veya `NOTES.md`'ye yönlendir.
-- **Gizli Notlar:** `docs/NOTES.local.md` varsa oturum başında tam yoluyla oku (arama araçları onu göstermez). Bir özellik üzerinde çalışırken o özelliğin `docs/features/<ozellik>.local.md` dosyası varsa onu da tam yoluyla oku. İçeriğini izlenen dosyalara, commit / PR metnine veya CHANGELOG'a asla taşıma.
-- **Kırmızı Çizgiler:** `sudo`, veri silme (`rm`), kontrolsüz refaktör veya `git push` izinsiz çalıştırılamaz. Silme için onaylı yol `Makefile`'daki `clean` / `remove` hedefleridir.
-- **Arşivleme Kuralı:** Biten madde `TODO.md`'den çıkarılır; zaman damgası ve test kanıtıyla [`docs/TODO.DONE.md`](./TODO.DONE.md)'nin en üstüne eklenir. `TODO.DONE.md` 15 kaydı geçtiğinde en eski kayıtlar `docs/archive/todo.done/YYYY-MM.md` altına taşınır (ajan arşivi oturum başında okumaz, gerekince `grep` ile bakar).
-- **Doğrulama Şartı:** Tekrarlanabilir `build`, `test` veya `lint` komutu (exit code 0) çalıştırılmadan görev tamamlanamaz. Ekip ve PR akışında bağlayıcı doğrulama kanıtı **CI pipeline'ıdır**; `TODO.DONE.md`'ye uzun log değil komut + kısa sonuç yazılır.
-- **Hızlı Girişi Önce İşle:** Oturum başında "Geliştirici Hızlı Girişi" boş değilse, başka işe geçmeden önce her maddeyi işle:
-  1. Aciliyet ve Önem boşsa kendin değerlendir; emin değilsen `ASK.md`'ye soru aç ve madde orada beklesin.
-  2. Maddeyi doğru yere taşı:
-     - Aciliyet Yüksek + Önem Yüksek → Aktif Sprint
-     - Aciliyet Yüksek + Önem Orta/Düşük → Aktif Sprint'in sonuna, küçük ve hızlı biten iş olarak
-     - Önem Yüksek + Aciliyet Orta/Düşük → Yüksek Öncelik
-     - İkisi de Orta → Backlog
-     - Biri Düşük, diğeri en fazla Orta → Gelecek Yol Haritası (gereksiz görünüyorsa geliştiriciye sorup İptal)
-     - Görev değilse doğru dosyaya: karar sorusu → `ASK.md`, öğrenilen kısıt / not → `NOTES.md` (tek bir özelliğe aitse ve proje kullanıyorsa `docs/features/<ozellik>.md`), gizli kalması gereken not → `docs/NOTES.local.md` (tek bir özelliğe aitse `docs/features/<ozellik>.local.md`)
-  3. Taşınan maddeyi buradan sil. Bu bölüm normalde **boş** durur.
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
-## 1. Geliştirici Hızlı Girişi (Inbox)
-*Aniden gelen, henüz planlanmamış veya nereye yazılacağına karar verilmemiş fikirler. Geliştirici buraya hızlıca yazar; ajan yukarıdaki "Hızlı Girişi Önce İşle" kuralıyla değerlendirip doğru yere taşır. Normalde boştur.*
+## Agent and Developer Rules
 
-- **[Fikrin kısa adı]:** [Aklına gelen şey, kaç kelimeyle olursa]
-  - Aciliyet: [Yüksek / Orta / Düşük — boş bırakılabilir, ajan değerlendirir]
-  - Önem: [Yüksek / Orta / Düşük — boş bırakılabilir, ajan değerlendirir]
-
----
-
-## 2. Aktif Sprint (Active Sprint)
-*Şu anda üzerinde çalışılan / ilk ele alınacak acil görevler:*
-
-- [ ] **1. [Görev Başlığı]:**
-  - [ ] Alt adım / teknik gereksinim 1
-  - [ ] Alt adım / teknik gereksinim 2
-  - Hedef çıktı / kriter: `...`
-
-- [ ] **2. [Görev Başlığı]:**
-  - [ ] Alt adım / teknik gereksinim
-  - Hedef çıktı / kriter: `...`
+- **Sequential Execution:** Follow the Active Sprint top-to-bottom; do not branch off into out-of-scope side quests.
+- **No Guessing:** Never code on unverified assumptions; route open decisions to `ASK.md` or constraints to `NOTES.md`.
+- **Private Notes:** If `docs/NOTES.local.md` exists, read it by full path at session startup (search tools hide gitignored files). When working on a feature, also read `docs/features/<feature>.local.md` by full path if present. Never copy or summarize their contents into tracked files, commits, PRs, or CHANGELOG.
+- **Red Lines:** Never run `sudo`, destructive `rm`, unrequested refactors, or `git push` without explicit approval. Use the task runner's `clean` / `remove` targets for cleanup.
+- **Archiving Rule:** Remove finished items from `TODO.md` and prepend them to [`docs/TODO.DONE.md`](./TODO.DONE.md) with timestamp and verification summary. Once `TODO.DONE.md` exceeds 15 items, move the oldest entries to `docs/archive/todo.done/YYYY-MM.md` (agents do not read `docs/archive/` on startup; use `grep` only when needed).
+- **Verification Rule:** No task is done without running a repeatable `build`, `test`, or `lint` command (exit code 0). In team/PR workflows, **CI is the authoritative proof**; record only the command + short result (not raw log dumps) in `TODO.DONE.md`.
+- **Process Inbox First:** If "Developer Quick Inbox" is non-empty at session startup, triage every item before starting other work:
+  1. Estimate Urgency and Importance if left blank; if uncertain, open a question in `ASK.md` and leave the item pending.
+  2. Move the item to the right section:
+     - High Urgency + High Importance → Active Sprint
+     - High Urgency + Medium/Low Importance → Bottom of Active Sprint (quick win)
+     - High Importance + Medium/Low Urgency → High Priority
+     - Both Medium → Backlog
+     - One Low, other at most Medium → Future Roadmap (or ask developer before Rejected)
+     - Not a task → decision question to `ASK.md`, learned constraint/note to `NOTES.md` (or `docs/features/<feature>.md` if single-feature), private note to `docs/NOTES.local.md` (or `docs/features/<feature>.local.md`)
+  3. Delete the triaged item from the Inbox. This section stays **empty** normally.
 
 ---
 
-## 3. Yüksek Öncelik (High Priority)
-*Aktif sprint biter bitmez sırada bekleyen kritik maddeler:*
+## 1. Developer Quick Inbox
+*Unplanned ideas or quick thoughts captured on the fly. The agent triages them into the right sections at session startup. Normally empty.*
 
-- [ ] **[Kritik Özellik / Düzeltme]:** Açıklama ve ilgili dosya yolları.
-- [ ] **[Mimari / Performans]:** Çözülmesi gereken darboğaz.
+- **[Short idea title]:** [Raw thought in as few words as needed]
+  - Urgency: [High / Medium / Low — optional, agent evaluates]
+  - Importance: [High / Medium / Low — optional, agent evaluates]
+
+---
+
+## 2. Active Sprint
+*Immediate tasks currently being worked on:*
+
+- [ ] **1. [Task Title]:**
+  - [ ] Sub-step / technical requirement 1
+  - [ ] Sub-step / technical requirement 2
+  - Target output / acceptance criteria: `...`
+
+- [ ] **2. [Task Title]:**
+  - [ ] Sub-step / technical requirement
+  - Target output / acceptance criteria: `...`
+
+---
+
+## 3. High Priority
+*Critical items queued right after the Active Sprint:*
+
+- [ ] **[Critical Feature / Fix]:** Description and relevant file paths.
+- [ ] **[Architecture / Performance]:** Bottleneck to resolve.
 
 ---
 
 ## 4. Backlog (Medium & Low Priority)
-*Sistemi tamamlayıcı, aciliyeti olmayan geliştirmeler:*
+*Non-urgent improvements and polish:*
 
-- [ ] **[Özellik Başlığı]:** Detaylar.
-- [ ] **[Refaktör / Dokümantasyon]:** Kod temizliği veya rehber güncellemeleri.
-
----
-
-## 5. Gelecek Yol Haritası (Future Roadmap)
-*İleride değerlendirilecek fikir ve genişletmeler:*
-
-- [ ] **[Entegrasyon / İleri Fikir 1]:** İhtiyaç halinde eklenecek harici servis veya araçlar.
-- [ ] **[Gelişmiş Özellik 2]:** Uzun vadeli mimari fikirler.
+- [ ] **[Feature Title]:** Details.
+- [ ] **[Refactor / Docs]:** Cleanup or guide updates.
 
 ---
 
-## 6. İptal / Kapsam Dışı (Rejected)
-*Tartışılmış ancak sadelik, maliyet veya mimari tercih gereği vazgeçilmiş kararlar (tekrar gündeme gelmemesi için gerekçesiyle tutulur):*
+## 5. Future Roadmap
+*Longer-term ideas and extensions:*
 
-- ~~**[Vazgeçilen Özellik Adı]:**~~ [İptal gerekçesi: neden vazgeçildi (maliyet, karmaşıklık, mimariye uymama) ve hangi koşulda tekrar düşünülebileceği].
+- [ ] **[Integration / Idea 1]:** External service or tooling to evaluate later.
+- [ ] **[Advanced Feature 2]:** Long-term architectural ideas.
+
+---
+
+## 6. Rejected / Out of Scope
+*Ideas discussed and intentionally dropped for simplicity, cost, or architecture (kept with rationale so they are not re-proposed):*
+
+- ~~**[Dropped Feature Name]:**~~ [Rejection rationale — e.g., added unnecessary complexity or runtime overhead.]

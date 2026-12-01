@@ -1,11 +1,11 @@
 # =============================================================================
-# [Proje Adı] — .gitignore şablonu
-# Projenizde kullanmadığınız yığının bölümünü silebilirsiniz.
+# [Project Name] — .gitignore template
+# Remove sections for stacks your project does not use.
 #
-# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there.
 # =============================================================================
 
-# --- 1. Gizli bilgiler ve gerçek yapılandırma (ASLA repoya girmez) ---
+# --- 1. Secrets and real local config (NEVER tracked) ---
 .env
 .env.*
 !.env.example
@@ -16,7 +16,7 @@
 service-account*.json
 secrets/
 config.yaml
-# Yerel / gizli notlar ve ayarlar (örn. docs/NOTES.local.md); şablonlar (*.example.*) izlenir
+# Private / local notes and overrides (e.g. docs/NOTES.local.md); templates (*.example.*) stay tracked
 *.local
 *.local.*
 !*.example.*
@@ -39,20 +39,20 @@ node_modules/
 npm-debug.log*
 pnpm-debug.log*
 
-# --- 4. Derleme çıktıları ---
+# --- 4. Build outputs ---
 dist/
 build/
 out/
 target/
 
-# --- 5. Loglar ve geçici dosyalar ---
+# --- 5. Logs and temporary files ---
 logs/
 *.log
 *.tmp
 *.swp
 *~
 
-# --- 6. İşletim sistemi ve editör artıkları ---
+# --- 6. OS and editor leftovers ---
 .DS_Store
 Thumbs.db
 desktop.ini

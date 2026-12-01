@@ -1,4 +1,4 @@
-# Repo bütünlük testi: scripts/check.sh'i her PR'da ve main'e her push'ta çalıştırır.
+# Repository integrity test: runs gitleaks + scripts/check.sh on every PR and push to main.
 name: check
 
 on:
@@ -15,19 +15,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Repoyu tüm geçmiş ve etiketlerle al
+      - name: Checkout repository with full history and tags
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: PyYAML kur
+      - name: Install PyYAML
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends python3-yaml
 
-      - name: Secret taraması (gitleaks — CI güvenlik katmanı)
+      - name: Secret scan (gitleaks — CI security gate)
         run: |
           GITLEAKS_VERSION=8.24.2
           curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz -C /usr/local/bin gitleaks
           gitleaks git --redact --no-banner
 
-      - name: Testleri çalıştır
+      - name: Run integrity tests
         run: bash scripts/check.sh

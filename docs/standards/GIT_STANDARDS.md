@@ -1,32 +1,32 @@
-# Git & Commit Standartları
+# Git & Commit Standards
 
-> **Amaç:** Depolarda çalışan geliştiriciler ve AI kodlama ajanları için bağlayıcı Git kurallarıdır. Depoya dokunmadan önce bu kuralların okunması ve uygulanması zorunludur.
+> **Purpose:** Binding Git rules for developers and AI coding agents. Read and follow before touching any repository.
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
-
----
-
-## 1. Altın Kural: Commit Serbest, Push İzne Tabi (Gatekeeping)
-
-```
-[ Lokal Kodlama ] ──> [ Atomik Commit ] ──> [ Hijyen Kontrolü ] ──> [ KULLANICI ONAYI ] ──> [ git push ]
-```
-
-- **Lokal Commit Serbesttir:** Küçük ve atomik commitler rollback'i kolaylaştırır; lokalde serbestçe alınır.
-- **Push Kesinlikle İzne Tabidir:** **Hiçbir AI ajanı açık kullanıcı onayı almadan `git push` çalıştıramaz.**
-- **Force Push Yasaktır:** Açık kullanıcı talimatı olmadıkça `git push --force` veya `-f` yasaktır.
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
-## 2. Commit Mesaj Formatı (Conventional Commits v1.0.0)
+## 1. Golden Rule: Commit Freely, Push Only with Approval (Gatekeeping)
 
-Standart sözdizimi:
 ```text
-<type>(<scope>): <açıklama>
-<type>: <açıklama>
+[ Local Coding ] ──> [ Atomic Commit ] ──> [ Hygiene Check ] ──> [ USER APPROVAL ] ──> [ git push ]
 ```
 
-### Örnekler:
+- **Local Commits Are Free:** Small, atomic commits make rollback painless; commit freely locally.
+- **Push Requires Explicit Approval:** **No AI agent may run `git push` without explicit user approval.**
+- **Force Push Is Forbidden:** Never run `git push --force` or `-f` unless explicitly instructed (`--force-with-lease` only on a personal feature branch after rebase).
+
+---
+
+## 2. Commit Message Format (Conventional Commits v1.0.0)
+
+Standard syntax:
+```text
+<type>(<scope>): <description>
+<type>: <description>
+```
+
+### Examples:
 - `feat(auth): add multi-factor authentication support`
 - `fix(scanner): resolve timeout deadlock in dns thread pool`
 - `chore(templates): add env example file for local setup`
@@ -38,44 +38,44 @@ Standart sözdizimi:
 
 ---
 
-## 3. Kabul Edilen `type` Değerleri
+## 3. Accepted `type` Values
 
-`@commitlint/config-conventional` (Angular) ile tam uyumlu 11 standart tip:
+Fully compatible with `@commitlint/config-conventional` (Angular) — 11 standard types:
 
-| Type | Kategori | Kullanım Alanı | SemVer |
+| Type | Category | Usage | SemVer |
 | :--- | :--- | :--- | :--- |
-| `feat` | Yeni Özellik | Kullanıcıya yeni bir yetenek veya modül eklenmesi | MINOR |
-| `fix` | Hata Giderme | Bug, kilitlenme, deadlock veya beklenmeyen davranış çözümü | PATCH |
-| `perf` | Performans | Çalışma hızını artıran veya kaynak tüketimini düşüren optimizasyon | PATCH* |
-| `revert` | Geri Alma | Önceki bir commit'i geri alma (gövdede `This reverts commit <hash>.`) | PATCH* |
-| `docs` | Dokümantasyon | README, şablon belgesi, inline docstring veya kılavuz güncellemeleri | - |
-| `style` | Biçimlendirme | Kodun anlamını değiştirmeyen boşluk, girinti, noktalama düzeni | - |
-| `refactor` | Yeniden Yapılanma | Davranışı değiştirmeden mimari ve kod temizliği | - |
-| `test` | Test | Birim/entegrasyon testi eklenmesi veya düzeltilmesi | - |
-| `build` | Derleme | Paket yöneticisi (pnpm, cargo, make), build sistemi veya dış bağımlılıklar | - |
-| `ci` | Sürekli Entegrasyon | GitHub Actions, CI yapılandırması ve otomasyon betikleri | - |
-| `chore` | Bakım | Kaynak kod ve test dışındaki bakım işleri (`.gitignore`, şablon, araç ayarı) | - |
+| `feat` | Feature | New user-facing capability or module | MINOR |
+| `fix` | Bug Fix | Bug, crash, deadlock, or unexpected behavior fix | PATCH |
+| `perf` | Performance | Optimization improving speed or resource usage | PATCH* |
+| `revert` | Revert | Reverting a previous commit (keep `This reverts commit <hash>.` in body) | PATCH* |
+| `docs` | Documentation | README, templates, inline docstrings, or guide updates | - |
+| `style` | Formatting | Whitespace, indentation, or formatting with zero logic change | - |
+| `refactor` | Refactoring | Code restructuring without changing behavior | - |
+| `test` | Tests | Adding or fixing unit/integration tests | - |
+| `build` | Build System | Package manager (`uv`, `pnpm`, `cargo`), build config, or dependencies | - |
+| `ci` | CI/CD | GitHub Actions, CI workflows, and automation scripts | - |
+| `chore` | Maintenance | Non-src/non-test maintenance (`.gitignore`, `.gitattributes`, tooling) | - |
 
-*\* Conventional Commits v1.0.0 çekirdeği yalnızca `feat` (MINOR), `fix` (PATCH) ve `!` / `BREAKING CHANGE` (MAJOR) tanımlar. `perf` ve `revert` ise `semantic-release` ve `release-please` varsayılan kurallarında PATCH olarak değerlendirilir.*
+*\* Conventional Commits v1.0.0 core defines only `feat` (MINOR), `fix` (PATCH), and `!` / `BREAKING CHANGE` (MAJOR). `perf` and `revert` trigger PATCH by default in `semantic-release` and `release-please`.*
 
-> **Neden `add` / `update` yok?** Bu tipler `commitlint` varsayılanında commit'i reddeder, `release-please` changelog'undan düşer ve `git-cliff`'te `Other` grubuna atılır. Yeni dosya/şablon için `chore` veya `docs`, yeni yetenek için `feat`, davranış düzeltmesi için `fix` kullanılır.
-
----
-
-## 4. Yazım Kuralları (Google & Angular Standartları)
-
-- **Emir Kipi (Imperative):** Geçmiş zaman (*"added"*, *"fixed"*) yerine doğrudan emir kipi (*"add"*, *"fix"*, *"update"*).
-- **Küçük Harf (Lowercase):** `<type>` ve `<scope>` daima küçük harfle başlar.
-- **Noktasız Bitiş:** Başlık satırının sonuna nokta (`.`) konmaz.
-- **Uzunluk Sınırı:** Başlık 72 karakteri geçmemelidir (terminal okunabilirliği).
-- **Netlik:** Tip ve açıklaması olmayan tek kelimelik mesajlar (*"wip"*, *"fixes"*, *"update"*, *"commit"*) **kesinlikle yasaktır**.
+> **Why no `add` / `update`?** Non-standard types fail `commitlint`, get dropped by `release-please`, and fall into `Other` in `git-cliff`. Use `chore` or `docs` for new templates/files, `feat` for new capabilities, and `fix` for behavior fixes.
 
 ---
 
-## 5. Atomik Commit Kuralı (Atomic Commits)
+## 4. Style Rules (Google & Angular Conventions)
 
-- **Monolitik Commit Yasak:** Alakasız modülleri (UI + veritabanı + config) tek commit içine yığmak yasaktır.
-- **Mantıksal Adım Sıralaması:**
+- **Imperative Mood:** Use *"add"*, *"fix"*, *"update"* (not *"added"*, *"fixed"*).
+- **Lowercase:** `<type>` and `<scope>` are always lowercase.
+- **No Trailing Period:** Do not end the subject line with `.`.
+- **Length Limit:** Keep header ≤ 72 characters for terminal readability.
+- **Clarity:** Vague one-word messages without a type (*"wip"*, *"fixes"*, *"update"*, *"commit"*) are **strictly forbidden**.
+
+---
+
+## 5. Atomic Commits
+
+- **No Monolithic Commits:** Never bundle unrelated modules (UI + database + config) into one commit.
+- **Logical Sequence:**
   1. `chore(deps): bump pnpm to latest`
   2. `feat(config): expose retry interval knobs`
   3. `feat(ui): add active status badge component`
@@ -83,46 +83,45 @@ Standart sözdizimi:
 
 ---
 
-## 6. Pre-Commit / Pre-Push Hijyeni
+## 6. Pre-Commit / Pre-Push Hygiene
 
-Commit veya push öncesinde aşağıdaki detaylı kılavuz ve kontrol listelerinin uygulanması zorunludur:
-- Detaylı commit öncesi adımları için: [`PRE_COMMIT_CHECKLIST.md`](./PRE_COMMIT_CHECKLIST.md)
-- Detaylı push öncesi adımları için: [`PRE_PUSH_CHECKLIST.md`](./PRE_PUSH_CHECKLIST.md)
+Follow both checklists before committing or pushing:
+- Pre-commit checklist: [`PRE_COMMIT_CHECKLIST.md`](./PRE_COMMIT_CHECKLIST.md)
+- Pre-push checklist: [`PRE_PUSH_CHECKLIST.md`](./PRE_PUSH_CHECKLIST.md)
 
-Commit veya push öncesi zorunlu 4 ana filtre:
-
-1. **Secret & Key Taraması:** `.env`, API token, bot token veya SSH key depoya ASLA eklenemez. Yerel / gizli dosyalar (`*.local`, `*.local.*`, örn. `docs/NOTES.local.md`) da asla commit'lenmez.
-2. **Kişisel Veri (PII) Hijyeni:** Telefon, raw kullanıcı ID'si, yerel IP/SSID ve şifreler depodan temizlenmelidir.
-3. **Çöp Dosya Temizliği:** `__pycache__`, `.pytest_cache`, derleme çıktıları (`dist/`, `build/`), `.swp` ve işletim sistemi artıkları `.gitignore` ile engellenmelidir.
-4. **Doğrulama Şartı:** Derleme (`build`), test veya syntax (`lint`) kontrolü geçmeden commit atılamaz.
-
----
-
-## 7. Kırıcı Değişiklikler (Breaking Changes)
-
-Geriye dönük uyumsuzluklarda:
-- Başlıkta type/scope sonrasına `!` eklenir: `feat(api)!: change response structure to wrapped data object`
-- Veya commit gövdesinde `BREAKING CHANGE: <açıklama>` başlığı açılarak göç (migration) talimatı verilir.
+4 mandatory filters:
+1. **Secret & Key Scanning:** `.env`, API tokens, SSH keys, and private/local files (`*.local`, `*.local.*`, e.g., `docs/NOTES.local.md`) NEVER enter Git.
+2. **PII Hygiene:** Strip phone numbers, raw user IDs, local IPs/SSIDs, and passwords.
+3. **Zero Leftovers:** Ignore `__pycache__`, `.pytest_cache`, `dist/`, `build/`, `.swp`, and OS artifacts in `.gitignore`.
+4. **Verification Gate:** Run repeatable `build`, `test`, or `lint` checks before committing; CI is the authoritative gate.
 
 ---
 
-## 8. Sürümleme ve Release (Semantic Versioning)
+## 7. Breaking Changes
 
-- **Etiket Biçimi:** `vMAJOR.MINOR.PATCH` (örn. `v1.2.0`), annotated tag olarak atılır: `git tag -a v1.2.0 -m "v1.2.0"`.
-- **Hangi Sayı Artar:** Kırıcı değişiklik (`!` / `BREAKING CHANGE`) → MAJOR; `feat` → MINOR; `fix` (ve `semantic-release` / `release-please` varsayılanında `perf` / `revert`) → PATCH.
-- **CHANGELOG ile Bağ:** Sürüm çıkınca `CHANGELOG.md`'deki ilgili kaydın başlığına sürüm eklenir (`## YYYY-MM-DD | v1.2.0 | başlık`); GitHub release notu bu kaydın maddeleridir.
-- **Ne Zaman Release:** Her commit release değildir. Kullanıcıyı etkileyen bir grup değişiklik tamamlanıp doğrulandığında çıkılır.
-- **İzne Tabi:** Etiket ve release push ile aynı kurala tabidir; açık kullanıcı onayı olmadan yayınlanmaz.
+For backward-incompatible changes:
+- Append `!` after type/scope: `feat(api)!: change response structure to wrapped data object`
+- And/or include a `BREAKING CHANGE: <description>` footer with migration instructions.
 
 ---
 
-## 9. Dal ve Pull Request Akışı
+## 8. Versioning and Releases (Semantic Versioning)
 
-Tek kişilik projede onaylı `main` push serbesttir; ekip projelerinde ve takip edilmesi istenen her değişiklikte dal + PR kullanılır.
+- **Tag Format:** Annotated tags `vMAJOR.MINOR.PATCH` (e.g., `git tag -a v1.2.0 -m "v1.2.0"`).
+- **Version Bump:** Breaking change (`!` / `BREAKING CHANGE`) → MAJOR; `feat` → MINOR; `fix` (plus `perf` / `revert` in `semantic-release` / `release-please` defaults) → PATCH.
+- **CHANGELOG Link:** When releasing, add the version to the corresponding `CHANGELOG.md` heading (`## YYYY-MM-DD | v1.2.0 | title`); GitHub release notes use those bullets.
+- **Release Cadence:** Not every commit is a release; cut a release when a cohesive set of user-facing changes is verified.
+- **Approval Required:** Tagging and publishing releases require explicit user approval, same as `git push`.
 
-- **Dal Adı:** `<önek>/<kısa-açıklama>` biçiminde: `feat/`, `fix/`, `docs/`, `refactor/`, `chore/`, `test/`, `ci/`, `build/`. Yalnızca küçük harf, rakam ve tire; boşluk, alt çizgi ve Türkçe karakter yok. Örn. `fix/make-install-missing-template`. *(Not: Dal adı insan ve CI okunabilirliği içindir; SemVer ve release araçları dal adına değil commit mesajındaki tipe bakar.)*
-- **Bir Dal = Bir Konu:** İlgisiz değişiklikler aynı dala ve aynı PR'a girmez. Düzeltmeler (`fix/`) ile yeni özellikler (`feat/`) ayrı PR'lardır.
-- **PR Açıklaması:** Üç bölüm içerir: **Ne değişti**, **Neden**, **Doğrulama** (çalıştırılan komutlar ve sonuçları). Gizli notların (`*.local`) içeriği PR metnine yazılmaz.
-- **Birleştirme Yöntemi:** Varsayılan **merge commit**'tir; PR'daki atomik commitleri ve yazar / `Co-authored-by` bilgisini olduğu gibi korur. Squash, commitleri tek commit'e indirip bu bilgiyi kaybettirir; yalnızca dalda dağınık ara commitler varsa ve geliştirici isterse kullanılır.
-- **Birleştikten Sonra:** Dal hem uzakta hem yerelde silinir (`gh pr merge --merge --delete-branch`, ardından `git branch -d <dal>`); ana dal güncellenir (`git pull --ff-only`). Uzun ömürlü yan dal bırakılmaz.
-- **Onay:** PR açmak ve birleştirmek push ile aynı kurala tabidir; açık kullanıcı onayı olmadan yapılmaz.
+---
+
+## 9. Branch and Pull Request Workflow
+
+Approved direct pushes to `main` are allowed in solo repos; team repos and tracked changes use branches + PRs.
+
+- **Branch Naming:** `<prefix>/<short-slug>` using `feat/`, `fix/`, `docs/`, `refactor/`, `chore/`, `test/`, `ci/`, `build/`. Lowercase ASCII, digits, and hyphens only (e.g., `fix/install-missing-template`). *(Note: Branch prefixes are for human/CI clarity; SemVer and release tools read commit types, not branch names.)*
+- **One Branch = One Topic:** Keep unrelated changes in separate branches/PRs; separate `fix/` from `feat/`.
+- **PR Description:** Include **What changed**, **Why**, and **Verification** (commands run and results). Never leak `*.local` notes into PR descriptions.
+- **Merge Method:** Default to **merge commit** to preserve atomic commits and `Co-authored-by` metadata. Use squash only when explicitly requested (if squashing, ensure the PR title follows Conventional Commits).
+- **Post-Merge Cleanup:** Delete the merged branch remotely and locally (`gh pr merge --merge --delete-branch`, `git branch -d <branch>`), then `git pull --ff-only`.
+- **Approval Required:** Opening and merging PRs require explicit user approval.

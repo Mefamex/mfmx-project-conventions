@@ -1,66 +1,61 @@
-# NOTES — Dahili Teknik Bellek ve Mühendislik Notları
+# NOTES — Engineering Memory and Technical Constraints
 
-> **Temel Felsefe:**  
-> Kod dosyaları bir işin **"nasıl"** yapıldığını anlatır; git geçmişi **"ne zaman"** yapıldığını gösterir; `NOTES.md` ise o kodun **"neden"** o şekilde yazıldığını ve **"hangi alternatiflerin neden elendiğini"** açıklar.  
-> Kod içine paragraflarca yorum satırı yığmak yerine, mimarinin görünmeyen kısıtları ve tecrübeleri burada diske sabitlenir.
+> **Core Philosophy:**  
+> Code explains **"how"**; git history explains **"when"**; `NOTES.md` explains **"why"** it was built that way and **"which alternatives were tried and rejected"**.  
+> Instead of burying paragraphs inside code comments, pin invisible system limits and hard-won lessons to disk here.
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
-
----
-
-## Bu Dosyanın Amacı ve Kapsamı
-
-1. **Görünmeyen Kısıtları Belgelemek:** Kodun kendisine bakarak anlaşılamayacak donanım sınırları, API kotaları, protokol tuzakları ve platform gariplikleri burada yaşar.
-2. **Çıkmaz Sokakları Kaydetmek:** Gelecekte bir ajanın veya geliştiricinin "şunu şöyle yapsak daha iyi olmaz mı?" diyerek daha önce denenmiş ve çökmüş bir yöntemi tekrar denemesini engeller.
-3. **Akıl Yürütme Hafızası (Rationale):** Mimari bir kararın hangi bedel (trade-off) kabul edilerek alındığını kaydeder.
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
-## ASK / docs/ASKED / NOTES.local ile Sınır
+## Purpose and Scope
 
-- **Kararı geliştirici verdiyse** (bir soruya cevap, onaylanan Kendi Kararım): kayıt `docs/ASKED/<konu>.md` dosyasına gider, buraya kopyalanmaz.
-- **Bilgiyi sistem öğrettiyse** (ölçülen sınır, elenen yol, platform tuzağı): buraya yazılır.
-- **Bilgi gizli kalmalıysa** (kişi / müşteri adı, iç adres, makineye özel yol, gizli bağlam): repoya girmeyen `docs/NOTES.local.md`'ye yazılır. Oradan genel bir ders çıkarsa kişisel ayrıntı ayıklanıp buraya taşınır.
-- **Bilgi tek bir özelliğe aitse** ve proje `docs/features/` kullanıyorsa: o özelliğin bugünkü hâli, ayarları, sınırları ve tuzakları `docs/features/<ozellik>.md`'ye yazılır; buraya yalnızca birden çok özelliği kesen bilgi (platform tuzakları, genel dersler, mimari tercihler) kalır.
-- Birden fazlası aynı konuya değiyorsa kopyalamak yerine birbirine link verilir; kopyalar zamanla birbirinden kopar. `NOTES.local.md`'ye link verilebilir, ama içeriği izlenen dosyalara kopyalanmaz.
+1. **Document Invisible Constraints:** Hardware ceilings, API quotas, protocol traps, and platform quirks that cannot be inferred by reading code alone.
+2. **Record Dead Ends:** Stop future sessions (human or AI) from wasting hours retrying an approach that was already tested and failed.
+3. **Preserve Rationale:** Record the trade-offs accepted when making key architectural choices.
 
----
+### Boundary Between `docs/ASKED/`, `docs/NOTES.md`, `docs/NOTES.local.md`, and `docs/features/`
 
-## Bu Dosya Ne Zaman Güncellenir? (Tetikleyici Olaylar)
-
-Yapay zekâ ajanları ve yazılımcılar aşağıdaki durumlar gerçekleştiğinde bu dosyayı güncellemekle yükümlüdür:
-
-1. **Bir Alternatiften Vazgeçildiğinde:** Bir kütüphane, algoritma veya mimari yöntem denenip başarısız olduğunda veya elendiğinde (hemen "Denenip Vazgeçilen Yollar" başlığı altına gerekçesiyle yazılır).
-2. **Beklenmeyen Bir Hata/Gariplik Çözüldüğünde:** Belgelerde yazmayan bir işletim sistemi, kütüphane veya ağ garipliği keşfedilip etrafından dolanıldığında.
-3. **Kritik Bir Eşik Ölçüldüğünde:** Tahmin değil; bizzat çalıştırılarak bir hız limiti, VRAM tavanı, timeout süresi veya eşzamanlılık sınırı test edilip doğrulandığında.
-4. **Mimari Bir Tercih Kesinleştiğinde:** Projenin omurgasını etkileyen iki seçenek arasında bir seçim yapıldığında.
+- **Developer decided** (answered question or approved "My Own Decision"): belongs in `docs/ASKED/<topic>.md`, not duplicated here.
+- **System taught us** (measured limit, rejected approach, platform quirk): belongs here.
+- **Must stay private** (people/client names, internal addresses, machine-specific paths, confidential context): belongs in gitignored `docs/NOTES.local.md`. If a general lesson emerges, strip private details and move the lesson here.
+- **Single-feature scope** (when using `docs/features/`): feature-specific behavior, settings, limits, and traps live in `docs/features/<feature>.md`; keep only cross-cutting architecture/platform notes here.
+- Link across files instead of duplicating content; duplicates drift apart.
 
 ---
 
-## Yapay Zekâ (AI) Ajanları İçin Çalışma Protokolü
+## Update Triggers
 
-- **Dokunmadan Önce Oku:** Projede büyük bir refaktör yapmadan, yeni bir kütüphane önermeden veya performans iyileştirmesine girişmeden önce **bu dosyayı mutlaka oku**. Burada elendiği yazan bir yöntemi kullanıcıya asla yeni bir çözüm gibi sunma.
-- **Öğrendiğin Kısıtı Sabitle:** Kullanıcı sana projeye veya sisteme dair özel bir kural, donanım sınırı veya davranış öğrettiğinde bunu sohbet geçmişinde bırakma; hemen bu dosyaya uygun başlık altında işle.
-- **Tarihsel Hafızayı Silme:** Yeni bir not eklerken geçmişte yazılmış mimari kararları ve tecrübeleri silme veya ezme. Bir karar değiştiyse, eski kararın altına "Revizyon: Artık X yerine Y kullanılıyor çünkü..." notu düş.
-- **Şişmeyi Önle (Arşiv Kuralı):** Dosya **~250–300 satırı** geçtiğinde artık geçerliliğini yitirmiş (revize edilmiş veya kaldırılmış bileşenlere ait) eski notlar `docs/archive/notes/YYYY.md` altına taşınır; aktif `NOTES.md` yalnızca hâlâ geçerli kısıtları ve çıkmaz sokakları tutar. Ajan `docs/archive/` klasörünü oturum başında okumaz, gerekince `grep` ile bakar.
+Update this file whenever:
+1. **An alternative is rejected** after testing (add immediately under "Discarded Approaches" with reason).
+2. **An undocumented bug/quirk is worked around** (OS, library, or network gotcha).
+3. **A critical threshold is measured** (rate limit, VRAM ceiling, timeout, concurrency limit).
+4. **A core architectural trade-off is settled.**
 
 ---
 
-## Her Projeye Uyarlanabilir Not Başlıkları
+## AI Agent Protocol
 
-*Aşağıdaki başlıklar projenin türüne (CLI, Web, AI, Gömülü Sistem, API vb.) göre esnek şekilde kullanılır:*
+- **Read Before Touching:** Always read this file before major refactors, proposing new dependencies, or performance rewrites. Never re-suggest an approach listed under "Discarded Approaches".
+- **Pin Learned Constraints:** When the user teaches you a project/system rule or hardware limit, write it here immediately instead of leaving it in chat history.
+- **Never Erase History:** Do not delete old decisions; append `Revision: Now using Y instead of X because...` underneath.
+- **Prevent Bloat (Archive Rule):** Once this file exceeds **~250–300 lines**, move obsolete entries (revised or belonging to removed components) to `docs/archive/notes/YYYY.md`. Keep active `NOTES.md` focused on still-valid constraints and dead ends. Agents never read `docs/archive/` on startup (`grep` only when needed).
 
-### 1. Mimari Tercihler ve Gerekçeler (Architecture Decisions & Trade-offs)
-*Burada; projede seçilen temel yapılar ve bu seçimin teknik gerekçeleri yer alır. Her mimari karar bir kazanç sağlarken bir ödün (trade-off) verir. Neden bu ödünün kabul edildiği açıklanmalıdır.*
+---
 
-### 2. Denenip Vazgeçilen Yollar (Discarded Approaches)
-*Burada; geliştirme sürecinde bizzat test edilmiş ancak yetersizlik, deadlock, yüksek bellek tüketimi veya API kısıtlaması nedeniyle terk edilmiş yollar listelenir. Aynı çukura tekrar düşülmesini engeller.*
+## Adaptable Note Sections
 
-### 3. Doğrulanmış Sistem Sınırları ve Eşikler (Verified Constraints)
-*Burada; varsayımlar değil, bizzat ölçülmüş parametreler yer alır (örn: güvenli istek/saniye limiti, donanım kaynak sınırları, zaman aşımı süreleri, paket boyutu tavanı).*
+### 1. Architecture Decisions and Trade-offs
+*Core structural choices, why they were made, and what trade-off was accepted.*
 
-### 4. Platform Gariplikleri ve Tuzaklar (Quirks & Gotchas)
-*Burada; kullanılan işletim sistemi, üçüncü parti servisler, derleyiciler veya kütüphanelerin dokümante edilmemiş tuhaf davranışları ve bunlara karşı geliştirilen emniyet ağları anlatılır.*
+### 2. Discarded Approaches (Dead Ends)
+*Libraries, algorithms, or designs actually tested and abandoned due to failure, deadlock, memory cost, or API limits.*
 
-### 5. Sahadan Süzülen İlkeler (Lessons Learned & Heuristics)
-*Burada; projenin bizzat geliştirilmesi ve çalıştırılması esnasında edinilen, gelecekteki kodlama adımlarına yön verecek kısa ve değişmez kurallar maddelenir.*
+### 3. Verified Constraints and Thresholds
+*Measured (not guessed) parameters: safe req/s limits, hardware ceilings, timeouts, payload limits.*
+
+### 4. Platform Quirks and Gotchas
+*Undocumented OS, third-party service, compiler, or library behaviors and the safeguards around them.*
+
+### 5. Lessons Learned and Heuristics
+*Short, durable engineering rules distilled from building and running the project.*

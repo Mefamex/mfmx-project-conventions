@@ -21,7 +21,7 @@ This README itself follows the rules in [`docs/standards/README.STANDARDS.md`](.
 
 > **When to use / when NOT to use:** Ideal for long-running projects with AI agents where losing context or repeating dead ends costs hours. **Skip it** for 2-day hackathons, tiny one-off scripts (overhead > benefit), or 15+ person enterprise teams already running Jira/Linear + mature CI/CD workflows.
 
-> **Language note:** The template files under `docs/` are currently written in **Turkish**, while [`SKILL.md`](./SKILL.md) and this README are in **English** for LLM token efficiency and global use. AI agents read and adapt the templates into your language without issue (see [4.3](#43-setup-with-an-ai-agent-without-installing-the-skill)).
+> **Language note:** All templates, rulebooks, [`SKILL.md`](./SKILL.md), and this README are written in **English** for LLM token efficiency and global use. A Turkish showcase README is available in [`README.tr.md`](./README.tr.md). AI agents naturally adapt the generated project files into whatever language you use.
 
 > **Starting a session (developer or AI agent):** All working documents live under `docs/`. Every session reads [`docs/TODO.md`](./docs/TODO.md) first (Context Anchor, Quick Start, active sprint), then [`docs/ASK.md`](./docs/ASK.md) (open questions and the Decided gate), then [`docs/NOTES.md`](./docs/NOTES.md). When working on a single feature, open only that feature's file from [`docs/features/README.md`](./docs/features/README.md). If present, private notes in [`docs/NOTES.local.md`](./docs/NOTES.local.example.md) and the feature's `.local.md` file are read by full path too (they never enter the repo, search tools don't show them, and their content is never copied out). Rules live under [`docs/standards/`](./docs/standards/).
 
@@ -108,14 +108,14 @@ cp mfmx-project-conventions/justfile ./myproject/        # or Makefile
 #   b) Decision queue & per-topic archive
 mkdir -p ./myproject/docs/ASKED
 cp mfmx-project-conventions/docs/ASK.md ./myproject/docs/
-cp mfmx-project-conventions/docs/ASKED/_SABLON.md ./myproject/docs/ASKED/
+cp mfmx-project-conventions/docs/ASKED/_TEMPLATE.md ./myproject/docs/ASKED/
 #   c) Config templates, private notes, changelog & versioned Git hooks
 cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example} ./myproject/
 cp mfmx-project-conventions/docs/NOTES.local.example.md ./myproject/docs/
 cp -r mfmx-project-conventions/.githooks ./myproject/
 #   d) Feature docs (once the project has 4+ features)
 mkdir -p ./myproject/docs/features
-cp mfmx-project-conventions/docs/features/{README.md,_SABLON.md} ./myproject/docs/features/
+cp mfmx-project-conventions/docs/features/{README.md,_TEMPLATE.md} ./myproject/docs/features/
 
 # 4. Fill in your task runner and initialize local files + Git hooks
 cd myproject && just install    # or make install
@@ -128,8 +128,6 @@ Then:
 3. Log rejected paths and measured constraints in `docs/NOTES.md`. If using `docs/ASK.md` or `docs/features/`, follow their inline rules.
 4. Move finished tasks to the top of `docs/TODO.DONE.md` (rolling window of 10–15 items; older entries go to `docs/archive/todo.done/YYYY-MM.md`).
 5. Make atomic commits following `docs/standards/GIT_STANDARDS.md`; never push without approval.
-
-> `_SABLON.md` means "template" in Turkish.
 
 ### 4.3. Setup with an AI Agent (Without Installing the Skill)
 
@@ -208,8 +206,8 @@ Files and folders in the root directory. For a map of all folders and important 
     - [`NOTES.local.example.md`](./docs/NOTES.local.example.md) — Private notes template; the real `docs/NOTES.local.md` never enters the repo.
     - [`STRUCTURE.md`](./docs/STRUCTURE.md) — Map of top-level folders and key entry points (kept short so it does not rot).
     - [`TODO.DONE.md`](./docs/TODO.DONE.md) — Evidence-backed map of recent finished work (rolling window of last 10–15 items; older entries archived in `docs/archive/todo.done/YYYY-MM.md`).
-    - [`ASKED/`](./docs/ASKED/) — Permanent, per-topic decision records of answered questions; template: [`_SABLON.md`](./docs/ASKED/_SABLON.md).
-    - [`features/`](./docs/features/) — (Optional) Per-feature current-state documents; index: [`README.md`](./docs/features/README.md), template: [`_SABLON.md`](./docs/features/_SABLON.md).
+    - [`ASKED/`](./docs/ASKED/) — Permanent, per-topic decision records of answered questions; template: [`_TEMPLATE.md`](./docs/ASKED/_TEMPLATE.md).
+    - [`features/`](./docs/features/) — (Optional) Per-feature current-state documents; index: [`README.md`](./docs/features/README.md), template: [`_TEMPLATE.md`](./docs/features/_TEMPLATE.md).
     - [`standards/`](./docs/standards/) — How to work: Git standards, commit / push checklists, README standard.
 
 ---

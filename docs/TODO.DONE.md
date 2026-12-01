@@ -1,21 +1,21 @@
-# TODO.DONE — [Proje Adı]
+# TODO.DONE — [Project Name]
 
-> **Kayıt Kuralları:**  
-> 1. **Ters Kronolojik:** En son tamamlanan iş daima **en yukarıya** eklenir.  
-> 2. **Tekrarlanabilir Doğrulama (Log Dökümü Değil):** Her kayıtta çalıştırılan **tekrarlanabilir komut + kısa sonuç** (`make verify → 23 passed, exit 0`) yer alır; uzun terminal logları buraya yapıştırılmaz. Bağlayıcı doğrulama kanıtı **CI/CD pipeline'ıdır**; buradaki satır hızlı iz ve özet içindir.  
-> 3. **TODO.md Eşzamanlılığı:** Buraya eklenen iş, [`TODO.md`](./TODO.md) listesinden **kaldırılır** (işaretlenip bırakılmaz).  
-> 4. **Zaman Damgası:** `YYYY-MM-DD HH:MM` biçiminde yerel saat kullanılır; farklı saat dilimlerinde çalışılıyorsa ofset eklenir (örn. `2026-11-10 14:30 +03:00`).  
-> 5. **Kayan Pencere (Rolling Window):** Oturum başı okuma maliyetini (token/dikkat) sabit tutmak için bu dosya yalnızca son **10–15 tamamlanan işi** tutar. 15 kaydı geçtiğinde (veya yeni aya geçildiğinde) en eski kayıtlar zaman damgasına göre `docs/archive/todo.done/YYYY-MM.md` dosyasına (örn. `2026-11.md`) taşınır; arşiv dosyası içinde de en yeni kayıt en üsttedir.  
-> 6. **Arşiv Okuma Kuralı:** Ajan oturum başında `docs/archive/` klasörünü **okumaz**; yalnızca eski bir değişikliğe takıldığında `grep` ile ilgili ay dosyasına bakar.
+> **Recording Rules:**  
+> 1. **Reverse Chronological:** Always prepend the latest finished item at the **top**.  
+> 2. **Repeatable Verification (No Raw Log Dumps):** Record the **repeatable command + short result** (`just verify → 26 passed, exit 0`); do not paste raw terminal logs. Authoritative verification proof lives in **CI/CD**; this line is a concise audit trail.  
+> 3. **Sync with `TODO.md`:** Remove the finished item from [`TODO.md`](./TODO.md) (do not leave checked-off clutter behind).  
+> 4. **Timestamp:** Use `YYYY-MM-DD HH:MM` in local time; include timezone offset if collaborating across zones (e.g., `2026-11-10 14:30 +03:00`).  
+> 5. **Rolling Window:** Keep only the last **10–15 finished items** here so startup token cost stays flat. Once this file exceeds 15 items (or at month boundary), move the oldest entries into `docs/archive/todo.done/YYYY-MM.md` (e.g., `2026-11.md`), keeping newest-first order inside each monthly file.  
+> 6. **Archive Read Rule:** Agents **never** read `docs/archive/` on session startup; use `grep` only when investigating historical work.
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
-### [YYYY-MM-DD HH:MM] — [Görev başlığı: TODO.md'deki maddenin adıyla aynı]
-- **Değişiklikler:** [Ne değişti: dokunulan dosyaların yolları ve her birinde yapılan iş, kısa ve somut]
-- **Kök Neden / Problem:** [Bu iş neden yapıldı: çözülen hata, karşılanan ihtiyaç veya giderilen eksik]
-- **Doğrulama Kanıtı:** [Çalıştırılan komut → sonucu (geçen test sayısı, exit code); canlı denendiyse ne gözlendiği]
-- **Özellik:** [Proje `docs/features/` kullanıyorsa ilgili özellik dosyasının adı (`gorsel-hatti`); kullanmıyorsa bu satırı silin]
+### [YYYY-MM-DD HH:MM] — [Task title matching TODO.md]
+- **Changes:** [What changed: touched file paths and concise summary of each change]
+- **Root Cause / Problem:** [Why this work was done: bug fixed, need addressed, or gap closed]
+- **Verification:** [Repeatable command → short result (passed count, exit code); live check if applicable]
+- **Feature:** [If using `docs/features/`, feature file name (`image-pipeline`); otherwise remove this line]
 
-*Yeni kayıt bu kaydın üstüne, aynı biçimde eklenir.*
+*Prepend new entries above this one using the same format.*

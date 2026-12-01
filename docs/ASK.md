@@ -1,75 +1,75 @@
-# ASK — Açık Sorular ve Karar Kuyruğu
+# ASK — Open Questions and Decision Queue
 
-> **Temel İlke:** "Ölçülmemiş bir tahminle koda girmek yok."  
-> Bu dosya; mimari kararlar, yetki sınırları veya belirsizlik içeren konularda geliştiricinin yanıtını bekleyen açık soruları toplar.  
-> Cevaplanan sorular konu bazlı karar dosyalarına (`docs/ASKED/<konu>.md`) işlenir ve en alttaki **Karara Bağlananlar** listesine tek satırla eklenir; aksiyon maddeleri [`TODO.md`](./TODO.md) listesine aktarılır.
+> **Core Principle:** *"Never code on an unverified assumption."*  
+> Collects open questions awaiting developer input on architectural trade-offs, authority boundaries, or ambiguity.  
+> Answered questions move into per-topic decision files (`docs/ASKED/<topic>.md`) and get a one-line entry in the **Decided Gate** below; follow-up work moves to [`TODO.md`](./TODO.md).
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
-
----
-
-## Ajan İçin Soru ve Karar Kuralları
-
-1. **Varsayımla Kodlama Yasaktır:** İki farklı yol varsa ve tercih kritikse tahminle ilerleme; soruyu buraya net seçeneklerle yaz.
-2. **Kendi Kararım (İnisiyatif İlkesi):** Geliştirici otonomi vermişse ("kararı sen ver ve devam et"), kararı uygula ancak bu dosyaya Kendi Kararım başlığı altında **seçimini ve gerekçeni** tablo halinde kaydet. Kayıt, geliştirici onaylayana veya reddedene kadar burada kalır.
-3. **Önce Kapıya Bak:** Bir konuda koda girmeden önce en alttaki **Karara Bağlananlar** listesinde o konuyu ara. Konu oradaysa ilgili dosyadaki "Yürürlükteki Karar"a uy.
-4. **Karar Sessizce Çiğnenmez:** Yürürlükteki karara aykırı bir iş gerekiyorsa koda girme; buraya yeni soru aç. Cevap gelince aynı konu dosyasına yeni kayıt eklenir.
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
-## Cevap İşleme Akışı (Sabit 6 Adım)
+## Agent Rules
 
-Bir soru cevaplandığında (bu dosyadaki "Geliştirici Yanıtı" satırında veya sohbette) adımlar **sırayla** uygulanır:
-
-1. **Cevabı Kaydet:** Cevap sohbette verildiyse önce bu dosyada ilgili sorunun altına tarihle ve tırnak içinde aynen yaz. Yazmadan koda girme.
-2. **Dosyayı Seç:** Karara Bağlananlar listesinde bu konu varsa o dosyayı kullan; yoksa [`docs/ASKED/_SABLON.md`](./ASKED/_SABLON.md) dosyasını kopyalayarak yeni konu dosyası aç.
-   - Dosya adı en fazla 4 kelime, ASCII ve kebab-case olur (`token-suresi.md`, `log-formati.md`). Türkçe karakter kullanılmaz (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u).
-   - Adda "ve" geçiyorsa (`auth-ve-log`) konu ikiye bölünür: bir dosya = tek bir karar alanı.
-3. **Kaydı Ekle:** Konu dosyasının Geçmiş bölümünün **en üstüne** yeni kayıt ekle. Dosyanın başındaki "Yürürlükteki Karar" bloğunu güncelle. Önceki geçerli kaydın Durum alanını `Geçersiz — YYYY-MM-DD kararıyla değişti` yap. **Hiçbir kaydı silme.**
-4. **Kapıyı Güncelle:** Bu dosyanın sonundaki Karara Bağlananlar listesine konu satırını ekle veya mevcut satırı yeni kararla güncelle.
-5. **Aksiyonu Taşı:** Karar bir iş doğuruyorsa [`TODO.md`](./TODO.md) listesine ekle.
-6. **Soruyu Sil:** Cevaplanan soruyu (veya onaylanan / reddedilen Kendi Kararım kaydını) bu dosyadan kaldır.
-
-**Kendi Kararım kayıtları** da aynı akıştan geçer:
-- **Onaylanırsa:** Karar veren alanı `Ajan (geliştirici onayladı)` olur.
-- **Reddedilirse:** Ret de kaydedilir (`Ajan (geliştirici reddetti)`), böylece aynı fikir tekrar önerilmez; geri alma işi `TODO.md`'ye eklenir.
+1. **No Guesswork:** When two viable paths exist and the choice matters, stop and log the options here instead of guessing.
+2. **My Own Decision (Autonomy Principle):** When the developer delegates autonomy ("you decide and continue"), apply the choice and log it with rationale in Section 2 until explicitly approved or rejected.
+3. **Check the Gate First:** Before touching code, scan the **Decided Gate** at the bottom. If the topic is listed, follow the active decision in its `docs/ASKED/` file.
+4. **Never Silently Override a Decision:** If new requirements conflict with an active decision, open a new question here instead of silently breaking it.
 
 ---
 
-## 1. Acil Karar Bekleyenler (Bloklayıcılar / Blocking)
-*Geliştiriciden yanıt gelmeden koda dokunulmaması gereken açık sorular:*
+## Answer Processing Workflow (Fixed 6 Steps)
 
-### Soru 1: [Konu / Modül Başlığı]
-- **Durum / Sorun:** [Mevcut durum veya ortaya çıkan mimari ikilem]
-- **Seçenek A:** [Seçenek 1 — Avantaj/Dezavantaj]
-- **Seçenek B:** [Seçenek 2 — Avantaj/Dezavantaj]
-- **Ajanın Önerisi:** [Ajanın teknik gerekçesiyle tavsiye ettiği yol]
-- **Geliştirici Yanıtı:** *(Bekleniyor)*
+When a question is answered (inline below or in chat), execute in order:
+
+1. **Record the Raw Answer:** If answered in chat, paste the exact answer in quotes with date under the question first before coding.
+2. **Select or Create Topic File:** Reuse the file listed in the Decided Gate if it exists; otherwise copy [`docs/ASKED/_TEMPLATE.md`](./ASKED/_TEMPLATE.md) to `docs/ASKED/<topic>.md`.
+   - Filename: max 4 words, ASCII kebab-case (`token-ttl.md`, `log-format.md`).
+   - If the name contains `and` (`auth-and-logging`), split into two files: one file = one decision domain.
+3. **Prepend History Entry:** Add the new record at the **top** of History, update "Active Decision", and mark the previous active entry `Superseded — changed by YYYY-MM-DD decision`. **Never delete history.**
+4. **Update the Gate:** Add or update the topic's one-line summary in Section 4 below.
+5. **Move Action Items:** Add any resulting work to [`TODO.md`](./TODO.md).
+6. **Clean the Queue:** Remove the resolved question (or approved/rejected autonomous decision) from Sections 1–2.
+
+**Autonomous Decisions ("My Own Decision")** follow the same workflow:
+- **Approved:** Decided by = `Agent (developer approved)`.
+- **Rejected:** Log the rejection too (`Agent (developer rejected)`) so the idea is not re-proposed; add rollback work to `TODO.md`.
 
 ---
 
-## 2. Kendi Kararım (Ajanın Otonom Aldığı Kararlar — Onay Bekliyor)
-*Geliştirici yokken ajanın inisiyatif alıp uyguladığı, gerekçelendirilmiş tercihler. Geliştirici onaylayana veya reddedene kadar burada kalır:*
+## 1. Blocking Questions (Awaiting Developer Input)
+*Do not touch code on these topics until answered:*
 
-### [YYYY-MM-DD HH:MM] — [Karar Konusu]
+### Question 1: [Topic / Module Title]
+- **Context / Dilemma:** [Current state or architectural trade-off]
+- **Option A:** [Option 1 — Pros / Cons]
+- **Option B:** [Option 2 — Pros / Cons]
+- **Agent Recommendation:** [Recommended path with technical rationale]
+- **Developer Answer:** *(Pending)*
 
-| Parametre / Alan | Seçilen Karar | Gerekçe / Neden Bu Yol Seçildi? |
+---
+
+## 2. My Own Decision (Autonomous Choices — Pending Approval)
+*Justified choices taken while the developer was away; remain here until approved or rejected:*
+
+### [YYYY-MM-DD HH:MM] — [Decision Topic]
+
+| Parameter / Area | Chosen Decision | Rationale / Why This Path? |
 | :--- | :--- | :--- |
-| **[Karar verilen parametre / alan]** | `[Seçilen değer veya yol]` | [Neden bu yol: alternatife göre kazancı ve kabul edilen bedel] |
-| **[Gerekirse ikinci alan]** | `[Seçilen değer]` | [Gerekçe] |
+| **[Parameter / area]** | `[Chosen value or approach]` | [Benefit over alternative and accepted trade-off] |
+| **[Second area if needed]** | `[Chosen value]` | [Rationale] |
 
-- **Geliştirici Onayı:** *(Bekleniyor — Onaylandı / Reddedildi)*
-
----
-
-## 3. Ertelenmiş / Kullanımda Görülecekler (Deferred)
-*Şu an koda engel olmayan, canlı kullanım tecrübesine veya ilerleyen fazlara bırakılan konular:*
-
-- **[Ertelenen konu]:** [Neden şimdi karar verilmedi] — [Şu anki varsayılan davranış ve ne olunca tekrar bakılacağı]
+- **Developer Approval:** *(Pending — Approved / Rejected)*
 
 ---
 
-## 4. Karara Bağlananlar (Kapı)
-*Bir konuda koda girmeden önce bu listeye bak. Konu buradaysa dosyadaki "Yürürlükteki Karar"a uy. Her satır: konu, tek cümle güncel karar, dosya linki.*
+## 3. Deferred (Revisit After Real Usage)
+*Non-blocking choices left at safe defaults for now:*
 
-- **[konu-adi] :** [Tek cümle yürürlükteki karar] → `docs/ASKED/[konu-adi].md`
+- **[Deferred topic]:** [Why deferred] — [Current default and trigger to revisit]
+
+---
+
+## 4. Decided Gate
+*Check this list before coding. If a topic appears here, follow its Active Decision. Format: topic, one-sentence decision, file path.*
+
+- **[topic-name] :** [One-sentence active decision] → `docs/ASKED/[topic-name].md`

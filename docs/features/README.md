@@ -1,24 +1,24 @@
-# FEATURES — Özellik Belgeleri Dizini
+# FEATURES — Feature Documentation Index
 
-> **Amaç:** Bir özellik üzerinde çalışmaya başlayan kişi (insan ya da AI ajanı) "Bu özellik bugün nasıl çalışıyor, neye dikkat etmeliyim?" sorusunun cevabını tek dosyada bulur. Böylece NOTES, TODO.DONE ve ASKED'e dağılmış bilgiyi toplamak ya da ilgisiz yüzlerce satırı okumak gerekmez.  
-> **Zorunluluk:** İsteğe bağlıdır. Proje 4 veya daha fazla özelliğe ulaştığında ya da tek bir özelliğin bilgisi 3 veya daha fazla belgeye dağılmaya başladığında açılır. Küçük, tek amaçlı projelerde bu klasör hiç kopyalanmaz.
+> **Purpose:** Gives anyone starting work on a feature (human or AI agent) the full answer to *"How does this feature work today, and what must I watch out for?"* in one short file—without digging through hundreds of lines across NOTES, TODO.DONE, and ASKED.  
+> **When to Enable:** Optional. Create this folder once the project reaches **4+ features** or when a single feature's context starts scattering across 3+ documents. Skip it for small, single-purpose projects.
 
-> **Kurallar:**  
-> 1. **Özellik Nedir:** Kullanıcının adıyla andığı, kendi başına anlatılabilen bir yetenektir (ör. bir bildirim hattı, bir kanal entegrasyonu). Veri / makine öğrenmesi projelerinde hattın aşamaları (veri, eğitim, demo) da özellik sayılır. Tek bir fonksiyon, sınıf veya modül özellik değildir; onlar özellik dosyasının "İlgili Dosyalar" bölümünde geçer.  
-> 2. **Bir Özellik = Bir Dosya:** Her özellik [`_SABLON.md`](./_SABLON.md) kopyalanarak `docs/features/<ozellik-adi>.md` adıyla açılır. Ad en fazla 3 kelime, ASCII, kebab-case olur (`gorsel-hatti`, `zamanli-mesaj`). Türkçe karakter kullanılmaz.  
-> 3. **Bugünkü Hâl, Tarihçe Değil:** Özellik dosyası özelliğin **şu anki** davranışını anlatır. Ne zaman ne yapıldığı [`../TODO.DONE.md`](../TODO.DONE.md)'de, kararlar [`../ASKED/`](../ASKED/) altında, açık işler [`../TODO.md`](../TODO.md)'de kalır. Özellik dosyası bunlara link verir, içeriklerini kopyalamaz.  
-> 4. **Gizli Kısım Ayrı Dosyada:** Özelliğe ait ama repoya girmemesi gereken maddeler (kişi adı, hesap kimliği, iç adres, MAC / IP adresi, kullanıcı adı, makineye özel yol) `docs/features/<ozellik-adi>.local.md` dosyasına yazılır. Bu dosya yalnızca gerçekten gizli içerik varsa açılır. `.gitignore` ve pre-commit hook onu commit'ten korur. Projenin geneline ait gizli notlar ise `docs/NOTES.local.md`'de kalır. Kuralları `NOTES.local` ile aynıdır: tam yoluyla okunur, içeriği izlenen dosyalara, commit / PR metnine veya CHANGELOG'a taşınmaz, secret'ın kendisi yazılmaz.  
-> 5. **Aynı Commit'te Güncelle:** Bir özelliğin davranışını, ayarını, sınırını veya test yolunu değiştiren commit, o özelliğin dosyasını da **aynı commit'te** günceller. Değişiklik depo dışında yapıldıysa (`/etc/...` gibi sistem dosyaları; dosyanın "İlgili Dosyalar" bölümündeki "Depo dışı" listesi), özellik dosyası o değişiklikten hemen sonra ayrı bir commit'le güncellenir. Yeni özellik eklenince, adı değişince veya özellik kaldırılınca aşağıdaki dizin de aynı commit'te güncellenir. Kaldırılan özelliğin dosyası silinir; neden kaldırıldığı TODO.DONE kaydına yazılır.  
-> 6. **Ajan Okuma Sırası:** Ajan oturum başında bu dizini okur ve yalnızca üzerinde çalışacağı özelliğin dosyasını açar. Diğer özellik dosyalarını okumaz. Dosyanın başındaki "Doğrulama komutu"nu çalıştırarak dosyanın güncel olduğunu teyit eder ve "Değişmez Kurallar (YAPMA)" bölümüne uyar. "Gizli" sütununda `Var` yazıyorsa ilgili `.local.md` dosyasını tam yoluyla okur (arama araçları gitignore'lu dosyaları göstermez; yeni worktree ve taze klonda bu dosya bulunmaz, ana çalışma klasöründen okunur).  
-> 7. **Dizin Satırı:** Her özellik aşağıdaki tabloda tek satırdır. Durum şu değerlerden biridir: `Aktif` (kullanımda), `Deneysel` (çalışıyor ama değişebilir), `Park` (geçici olarak durduruldu). Gizli sütunu `Var` veya `Yok` olur.
+> **Rules:**  
+> 1. **What Counts as a Feature:** A user-named, self-contained capability (e.g., notification pipeline, webhook integration; in data/ML projects, pipeline stages like ingestion/training/eval). Individual functions, classes, or modules are not features—list them under "Related Files".  
+> 2. **One Feature = One File:** Copy [`_TEMPLATE.md`](./_TEMPLATE.md) to `docs/features/<feature-name>.md` (max 3 words, ASCII kebab-case, e.g., `image-pipeline`, `scheduled-jobs`).  
+> 3. **Current State, Not History:** Describe how the feature behaves **today**. History stays in [`../TODO.DONE.md`](../TODO.DONE.md), decisions in [`../ASKED/`](../ASKED/), and open tasks in [`../TODO.md`](../TODO.md). Link to them—do not duplicate.  
+> 4. **Private Details in a Sidecar File:** Feature-specific private notes (people, account IDs, internal IPs/MACs, local paths) go into `docs/features/<feature-name>.local.md` only when genuinely needed. `.gitignore` and `.githooks/pre-commit` keep it out of Git. Never store actual secrets there; never copy its contents into tracked files, commits, PRs, or CHANGELOG.  
+> 5. **Update in the Same Commit:** Any commit changing a feature's behavior, settings, limits, or test command must update its feature doc in the **same commit** (and update the index table below when adding, renaming, or removing a feature). Delete the file of a removed feature and record why in `TODO.DONE.md`.  
+> 6. **Agent Read Order:** Read this index, then open **only** the single feature file being worked on. Run its "Verification command" before trusting it, follow its "Invariants (DO NOT)", and if Private = `Yes`, read `<feature-name>.local.md` by full path.  
+> 7. **Index Row:** One row per feature. Status: `Active`, `Experimental`, or `Paused`. Private: `Yes` or `No`.
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
-## Dizin
+## Index
 
-<!-- Her özellik için bu tabloya bir satır ekleyin. Özellik sütunu özellik dosyasına link verir; Ne Yapar sütunu bağlamı bilmeyen birinin anlayacağı tek cümledir. -->
+<!-- Add one row per feature. Link the feature file in the first column; write a single plain-language sentence in What It Does. -->
 
-| Özellik | Ne Yapar (tek cümle) | Durum | Gizli |
+| Feature | What It Does (one sentence) | Status | Private |
 | :--- | :--- | :--- | :--- |

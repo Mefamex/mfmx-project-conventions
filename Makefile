@@ -1,103 +1,87 @@
 # =============================================================================
-# [Proje Adı] — Makefile
+# [Project Name] — Makefile (Unix Task Runner)
 #
-# Kendi kendini belgeleyen (Self-documenting) görev yöneticisi.
-# Terminalde sadece 'make' yazıldığında kullanılabilir komutları renkli listeler.
+# Self-documenting task runner. Running plain `make` prints an aligned help menu.
 #
-# ZORUNLU YAŞAM DÖNGÜSÜ HEDEFLERİ:
-# Her projenin Makefile'ında şu 6 hedef KESİNLİKLE bulunmalıdır:
+# MANDATORY LIFECYCLE TARGETS (same 6 targets as justfile):
 # [install, reinstall, update, run, clean, remove]
 #
-# KOPYALAYANLAR İÇİN NOTLAR:
-# 1. Bu bir şablondur. Hedefler doldurulana kadar yalnızca mesaj basar ve başarılı
-#    (exit 0) döner; boş şablonda "make verify" da "ALL_OK" der. Bu bir KANIT DEĞİLDİR.
-# 2. Her "# [...]" satırını projenizin gerçek komutuyla değiştirin. Tarif içindeki
-#    "#" satırları make tarafından ekrana basılır; doldurduktan sonra silin.
-# 3. Projede karşılığı olmayan hedefi silmeyin; "@echo 'Bu projede yok'" bırakın ki
-#    6 zorunlu hedef her projede aynı kalsın.
-# 4. "remove" ve "clean" hedefleri rm -rf kullanır. Dizin listesini projenize göre
-#    daraltın; log dizini kanıt içeriyorsa clean'den çıkarın.
-# 5. Tarif satırları TAB ile başlamalıdır (boşluk değil).
+# NOTES FOR ADOPTERS:
+# 1. Pick ONE runner per project (`justfile` for cross-platform/Windows, `Makefile`
+#    for Unix, or your stack's native runner). Do not maintain duplicates.
+# 2. This is a template: empty targets only echo messages and exit 0. Running
+#    `make verify` on an unfilled template is NOT evidence.
+# 3. Replace every `# [...]` line with your stack's real command and delete the
+#    placeholder comment.
+# 4. If a mandatory target does not apply, keep it with `@echo "Not applicable"`.
+# 5. Recipe lines MUST be indented with a TAB character (never spaces).
 #
-# Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürüm ve diğer şablonlar orada.
+# Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there.
 # =============================================================================
 
 .DEFAULT_GOAL := help
 .PHONY: help install reinstall update run dev lint test verify build clean remove
 
-help: ## Mevcut komutları ve açıklamalarını listeler
-	@echo "Kullanım: make [komut]"
+help: ## List available commands and descriptions
+	@echo "Usage: make [target]"
 	@echo ""
-	@echo "Kullanılabilir Komutlar:"
+	@echo "Available targets:"
 	@LC_ALL=C grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-# --- 1. KURULUM VE YAŞAM DÖNGÜSÜ (Zorunlu Hedefler) ---
+# --- 1. SETUP & LIFECYCLE (Mandatory Targets) ---
 
-install: ## Bağımlılıkları ilk kez kurar (pnpm install / uv sync / go mod download)
-	@test -f config.yaml || ! test -f config.example.yaml || { cp config.example.yaml config.yaml && echo "==> config.yaml, config.example.yaml'dan oluşturuldu."; }
-	@test -f .env || ! test -f .env.example || { cp .env.example .env && echo "==> .env, .env.example'dan oluşturuldu; gerçek değerleri yalnızca .env'e yazın."; }
-	@test -f docs/NOTES.local.md || ! test -f docs/NOTES.local.example.md || { cp docs/NOTES.local.example.md docs/NOTES.local.md && echo "==> docs/NOTES.local.md (gizli notlar, repoya girmez) oluşturuldu."; }
-	@test ! -d .githooks || ! test -d .git || { git config core.hooksPath .githooks && echo "==> Git hook'ları etkinleştirildi (core.hooksPath = .githooks)."; }
-	@echo "==> Bağımlılıklar yükleniyor..."
-	# [Kurulum komutunu buraya yazın]
+install: ## Install dependencies, copy local templates, and enable Git hooks
+	@test -f config.yaml || ! test -f config.example.yaml || { cp config.example.yaml config.yaml && echo "==> Created config.yaml from config.example.yaml."; }
+	@test -f .env || ! test -f .env.example || { cp .env.example .env && echo "==> Created .env from .env.example; write real values only in .env."; }
+	@test -f docs/NOTES.local.md || ! test -f docs/NOTES.local.example.md || { cp docs/NOTES.local.example.md docs/NOTES.local.md && echo "==> Created docs/NOTES.local.md (private, gitignored)."; }
+	@test ! -d .githooks || ! test -d .git || { git config core.hooksPath .githooks && echo "==> Enabled Git hooks (core.hooksPath = .githooks)."; }
+	@echo "==> Installing dependencies..."
+	# [Add install command: uv sync / pnpm install / go mod download]
 
-reinstall: remove install ## Kurulu ortamı kaldırıp sıfırdan tertemiz yeniden kurar
-	@echo "==> Temiz yeniden kurulum tamamlandı."
+reinstall: remove install ## Remove environment and perform a clean reinstall
+	@echo "==> Clean reinstall complete."
 
-update: ## Bağımlılıkları ve kütüphaneleri en son kararlı sürüme günceller
-	@echo "==> Bağımlılıklar güncelleniyor..."
-	# [pnpm update / uv lock --upgrade / go get -u ./...]
+update: ## Update dependencies to latest compatible versions
+	@echo "==> Updating dependencies..."
+	# [Add update command: uv lock --upgrade / pnpm update / go get -u ./...]
 
-remove: ## Kurulu bağımlılıkları, sanal ortamı ve çıktıları tamamen kazır
-	@echo "==> Ortam ve bağımlılıklar kaldırılıyor..."
+remove: ## Remove installed dependencies, virtual environments, and build outputs
+	@echo "==> Removing environment and build artifacts..."
 	rm -rf node_modules .venv venv dist build
-	@echo "Kaldırma işlemi tamamlandı."
+	@echo "Removal complete."
 
-# --- 2. ÇALIŞTIRMA VE GELİŞTİRME ---
+# --- 2. RUN & DEVELOP ---
 
-run: ## Uygulamayı / ana betiği doğrudan çalıştırır
-	@echo "==> Program çalıştırılıyor..."
-	# [python main.py / node index.js / go run .]
+run: ## Run the application / main entrypoint
+	@echo "==> Running application..."
+	# [Add run command: uv run python main.py / node index.js / go run .]
 
-dev: ## Yerel geliştirme ortamını / sunucuyu izleme modunda başlatır
-	@echo "==> Geliştirme modu başlatılıyor..."
-	# [Geliştirme sunucusu komutunu buraya yazın]
+dev: ## Start local development server / watch mode
+	@echo "==> Starting dev mode..."
+	# [Add dev command]
 
-# --- 3. DENETİM VE DOĞRULAMA ---
+# --- 3. VERIFICATION ---
 
-lint: ## Kod stili, sözdizimi ve tip denetimlerini çalıştırır
-	@echo "==> Statik kod analizi yapılıyor..."
-	# [ruff check . / pnpm run lint / astro check / shellcheck]
+lint: ## Run linters, format checks, and static type checks
+	@echo "==> Running static analysis..."
+	# [Add lint command: ruff check . / pnpm run lint / cargo clippy]
 
-test: ## Birim ve entegrasyon testlerini koşturur
-	@echo "==> Testler çalıştırılıyor..."
-	# [pytest -v / pnpm test / go test ./...]
+test: ## Run unit and integration tests
+	@echo "==> Running tests..."
+	# [Add test command: pytest -v / pnpm test / go test ./...]
 
-verify: lint test ## Commit/Push öncesi tam doğrulama zincirini çalıştırır (lint + test)
-	@echo "==> Tüm kontroller başarıyla tamamlandı (ALL_OK)."
+verify: lint test ## Run full verification chain before commit/push (lint + test)
+	@echo "==> All checks passed (ALL_OK)."
 
-# --- 4. DERLEME VE TEMİZLİK ---
+# --- 4. BUILD & CLEAN ---
 
-build: ## Üretim derlemesini alır (dist / build / binary)
-	@echo "==> Üretim derlemesi alınıyor..."
-	# [pnpm run build / uv build / go build]
+build: ## Build production artifacts (dist / build / binary)
+	@echo "==> Building artifacts..."
+	# [Add build command: pnpm run build / uv build / go build]
 
-clean: ## Geçici dosyaları, derleme çıktılarını ve önbellekleri temizler
-	@echo "==> Kalıntılar temizleniyor..."
+clean: ## Clean temporary files, build artifacts, and caches
+	@echo "==> Cleaning temporary files..."
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	rm -rf dist build .pytest_cache .ruff_cache logs/*.log
-	@echo "Temizlik tamamlandı."
-
-# =============================================================================
-# NE ZAMAN HANGİ KOMUT? (Ajan ve Geliştirici Kılavuzu)
-#
-# 1. Projeyi taze klonlayınca  : make install
-# 2. Çalıştırmak için          : make run (veya geliştirme için: make dev)
-# 3. Paket güncellemesinde     : make update
-# 4. Sorun giderme / sıfırlama : make reinstall (ortamı tertemiz baştan kurar)
-# 5. Kod değiştikten sonra     : make lint
-# 6. Commit ve push öncesi     : make verify (lint + test geçmek ZORUNDADIR)
-# 7. Dağıtım öncesi derleme    : make build
-# 8. Ortamı temizleme          : make clean (veya tamamen kaldırmak için: make remove)
-# =============================================================================
+	@echo "Clean complete."

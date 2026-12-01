@@ -1,15 +1,15 @@
 # CHANGELOG — mfmx-project-conventions
 
-> **Kayıt Kuralları:**  
-> 1. **Okuyucu İçin Yazılır:** Bu dosya, projeyi kullanan kişinin "ne değişti, beni ne etkiler?" sorusunu cevaplar. Git log dökümü değildir; commit mesajları birebir kopyalanmaz, ilgili commitler tek maddede birleştirilir.  
-> 2. **Ters Kronolojik:** En yeni kayıt daima **en üste** eklenir.  
-> 3. **Başlık Biçimi:** `## YYYY-MM-DD | kapsamlı başlık`. Sürümlü projede sürüm başlığa eklenir: `## YYYY-MM-DD | v1.2.0 | kapsamlı başlık`. Aynı güne ait farklı konular ayrı başlık alabilir.  
-> 4. **Madde Biçimi:** `- **kısa alt başlık :** açıklama`. Tablo kullanılmaz. Alt madde gerekiyorsa bir seviye girintiyle yazılır.  
-> 5. **Gözden Kaçmaması Gerekenler:** Kaldırılan / adı değişen şeyler ve güvenlik düzeltmeleri alt başlıkta açıkça `Kaldırıldı`, `Yeniden adlandırıldı`, `Güvenlik` diye belirtilir; kullanıcıyı kıran değişiklik `Kırıcı Değişiklik` olarak işaretlenir.  
-> 6. **TODO.DONE.md'den Farkı:** [`docs/TODO.DONE.md`](./docs/TODO.DONE.md) mühendislik kaydıdır (iş + kök neden + doğrulama kanıtı). CHANGELOG yalnızca dışarıya yansıyan sonucu özetler; kanıt ve detay için TODO.DONE.md'ye bakılır.  
-> 7. **Yayınlanmamış Değişiklikler (isteğe bağlı):** Sürümlü projelerde en üstte `## Yayınlanmamış` başlığı tutulur; sürüm çıkınca tarih ve sürüm numarasıyla yeniden adlandırılır.
+> **Recording Rules:**  
+> 1. **Written for Readers:** Answers *"what changed and how does it affect me?"* Not a raw git log dump—group related commits into concise bullets.  
+> 2. **Reverse Chronological:** Always prepend the latest entry at the **top**.  
+> 3. **Heading Format:** `## YYYY-MM-DD | summary title` (or `## YYYY-MM-DD | v1.2.0 | summary title` for releases).  
+> 4. **Bullet Format:** `- **short label :** description` (no tables; indent sub-bullets by one level if needed).  
+> 5. **Call Out Key Impacts:** Clearly label `Removed`, `Renamed`, `Security`, or `Breaking Change` in the bullet label.  
+> 6. **Difference from `TODO.DONE.md`:** [`docs/TODO.DONE.md`](./docs/TODO.DONE.md) is the engineering log (task + root cause + verification command); CHANGELOG summarizes only user-facing outcomes.  
+> 7. **Unreleased (optional):** Keep an `## Unreleased` heading at the top and rename it with date + version on release.
 
-<!-- Şablon: https://github.com/Mefamex/mfmx-project-conventions — güncel sürümü ve diğer şablonları orada bulabilirsiniz. -->
+<!-- Template: https://github.com/Mefamex/mfmx-project-conventions — latest version and other templates live there. -->
 
 ---
 
