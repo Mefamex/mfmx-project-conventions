@@ -10,7 +10,7 @@
 | **Website**  | [https://mefamex.com](https://mefamex.com)                     |
 | **License**  | MIT                                                            |
 | **Created**  | 2026-11-07                                                     |
-| **Updated**  | 2026-12-01                                                     |
+| **Updated**  | 2026-12-02                                                     |
 | **Stack**    | Markdown, YAML, just / GNU Make, Bash (Git hooks)              |
 | **Platform** | Linux, macOS, Windows (native via `just`, no WSL); any Git repo|
 | **Status**   | Active Development                                             |

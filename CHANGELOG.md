@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-12-02 | v3.0.0 | Modular protocol, English templates, global SKILL.md, justfile, and versioned hooks
+
+- **Breaking Change — Canonical English templates :** All templates, rulebooks (`docs/standards/`), Git hooks, task runners, and `scripts/check.sh` are now standardized in English for LLM token efficiency and global adoption (`README.tr.md` remains as the Turkish showcase). `docs/ASKED/_SABLON.md` and `docs/features/_SABLON.md` were **Renamed** to `_TEMPLATE.md`, and the template header marker changed from `Şablon: https` to `Template: https`.
+- **Breaking Change — Strict Conventional Commits v1.0.0 :** Removed non-standard `add` and `update` commit types and aligned `docs/standards/GIT_STANDARDS.md` and `PRE_COMMIT_CHECKLIST.md` with the 11 standard `@commitlint/config-conventional` types (`feat`, `fix`, `perf`, `revert`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore`) and accurate SemVer mappings.
+- **Global Agent Skill (`SKILL.md`) :** Added an offline-safe, `/init`-safe root `SKILL.md` so the repository can be installed directly into `~/.claude/skills/`, `~/.gemini/config/skills/`, or `~/.config/opencode/skills/` with a single `git clone` and updated via `git pull --ff-only`.
+- **Modular adoption & positioning :** Split setup into a 5-file **Core** (`TODO.md`, `TODO.DONE.md`, `NOTES.md`, `STRUCTURE.md`, `.gitignore` + `.gitattributes`) plus optional modules enabled as the project grows, with explicit guidance on when to use and when to skip.
+- **Cross-platform task runner (`justfile`) :** Added a Windows-native (no WSL required), macOS, and Linux `justfile` template alongside `Makefile`, with the same 6 mandatory lifecycle targets.
+- **Security — Versioned `.githooks/` + CI `gitleaks` :** Replaced copy-paste `.git/hooks/` snippets with versioned `.githooks/pre-commit` and `.githooks/pre-push` activated automatically via `git config core.hooksPath .githooks` in `install`. Added an explicit fallback warning when `gitleaks` is missing locally and added a `gitleaks` secret-scanning step to `.github/workflows/check.yml`.
+- **Anti-bloat & anti-rot rules :** Added rolling-window archiving for `docs/TODO.DONE.md` (last 10–15 items; older entries in `docs/archive/todo.done/YYYY-MM.md`) and `docs/NOTES.md` (~250–300 line threshold → `docs/archive/notes/YYYY.md`), plus the two-part anti-rot rule for `docs/STRUCTURE.md`.
+- **Cross-platform `.gitattributes` & CI-first verification :** Added `.gitattributes` (`* text=auto eol=lf`, CRLF for Windows scripts, binary protection, and `docs/TODO.DONE.md merge=union` with documented caveats) and clarified that `TODO.DONE.md` records repeatable commands + short results while CI is the authoritative proof.
+
 ## 2026-11-26 | İngilizce README
 
 - **README İngilizce oldu :** Ana `README.md` artık İngilizce; Türkçe sürüm `README.tr.md` dosyasına taşındı. İki dosyanın başında dil geçiş linki var. İngilizce README'ye "Why?" bölümü ve şablonların şimdilik Türkçe olduğunu belirten bir dil notu eklendi; AI ajanı istemi, dosyaları kullanıcının dilinde üretmesini söylüyor.
