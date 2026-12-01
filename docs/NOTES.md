@@ -42,6 +42,7 @@ Yapay zekâ ajanları ve yazılımcılar aşağıdaki durumlar gerçekleştiğin
 - **Dokunmadan Önce Oku:** Projede büyük bir refaktör yapmadan, yeni bir kütüphane önermeden veya performans iyileştirmesine girişmeden önce **bu dosyayı mutlaka oku**. Burada elendiği yazan bir yöntemi kullanıcıya asla yeni bir çözüm gibi sunma.
 - **Öğrendiğin Kısıtı Sabitle:** Kullanıcı sana projeye veya sisteme dair özel bir kural, donanım sınırı veya davranış öğrettiğinde bunu sohbet geçmişinde bırakma; hemen bu dosyaya uygun başlık altında işle.
 - **Tarihsel Hafızayı Silme:** Yeni bir not eklerken geçmişte yazılmış mimari kararları ve tecrübeleri silme veya ezme. Bir karar değiştiyse, eski kararın altına "Revizyon: Artık X yerine Y kullanılıyor çünkü..." notu düş.
+- **Şişmeyi Önle (Arşiv Kuralı):** Dosya **~250–300 satırı** geçtiğinde artık geçerliliğini yitirmiş (revize edilmiş veya kaldırılmış bileşenlere ait) eski notlar `docs/archive/notes/YYYY.md` altına taşınır; aktif `NOTES.md` yalnızca hâlâ geçerli kısıtları ve çıkmaz sokakları tutar. Ajan `docs/archive/` klasörünü oturum başında okumaz, gerekince `grep` ile bakar.
 
 ---
 

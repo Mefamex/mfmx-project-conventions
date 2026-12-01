@@ -120,12 +120,17 @@ if git check-ignore -q docs/features/ornek.local.md && ! git check-ignore -q doc
 
 echo "== 7. Şablon notu, .gitattributes, geçmiş, etiketler"
 miss=""
-for f in CHANGELOG.md config.example.yaml .env.example .gitignore .gitattributes .githooks/pre-commit .githooks/pre-push Makefile docs/*.md docs/ASKED/_SABLON.md docs/features/README.md docs/features/_SABLON.md docs/standards/*.md; do
+for f in CHANGELOG.md config.example.yaml .env.example .gitignore .gitattributes .githooks/pre-commit .githooks/pre-push justfile Makefile docs/*.md docs/ASKED/_SABLON.md docs/features/README.md docs/features/_SABLON.md docs/standards/*.md; do
     grep -q 'Şablon: https' "$f" || miss="$miss $f"
 done
 if [ -z "$miss" ]; then ok "şablon notu tüm şablonlarda"; else ko "şablon notu eksik:$miss"; fi
-if git check-attr merge -- docs/TODO.DONE.md | grep -q 'merge: union' && git check-attr eol -- Makefile | grep -q 'eol: lf'; then
-    ok ".gitattributes kuralları etkin (merge=union, Makefile eol=lf)"
+if grep -q '^name: mfmx-project-conventions$' SKILL.md && grep -q '^description:' SKILL.md; then
+    ok "SKILL.md frontmatter geçerli"
+else
+    ko "SKILL.md frontmatter eksik"
+fi
+if git check-attr merge -- docs/TODO.DONE.md | grep -q 'merge: union' && git check-attr eol -- Makefile | grep -q 'eol: lf' && git check-attr eol -- justfile | grep -q 'eol: lf'; then
+    ok ".gitattributes kuralları etkin (merge=union, Makefile/justfile eol=lf)"
 else
     ko ".gitattributes kuralları beklenen çıktıyı vermedi"
 fi

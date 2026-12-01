@@ -10,14 +10,16 @@
 | **Website**  | [https://mefamex.com](https://mefamex.com)                     |
 | **License**  | MIT                                                            |
 | **Created**  | 2026-11-07                                                     |
-| **Updated**  | 2026-11-26                                                     |
-| **Stack**    | Markdown, YAML, GNU Make, Bash (Git hook)                      |
-| **Platform** | Dil ve platform bağımsız; her Git deposu                       |
+| **Updated**  | 2026-12-01                                                     |
+| **Stack**    | Markdown, YAML, just / GNU Make, Bash (Git hook)               |
+| **Platform** | Linux, macOS, Windows (`just` ile WSL'siz); her Git deposu     |
 | **Status**   | Active Development                                             |
 
-Hem geliştiriciler hem de AI kodlama ajanları (Claude Code, OpenCode, Antigravity, Cursor vb.) için proje yönetimi, belgeleme ve sürüm kontrolü şablonları ile rehberi.  
-Temel ilke: **"Hafızayı sohbete değil, diske sabitle."** Dosyaları olduğu gibi kopyalayabilir ya da kendi projenizde eksik olanı bu rehbere bakarak tamamlayabilirsiniz.  
+**Tek geliştirici ve küçük ekiplerin (1–3 kişi)** AI kodlama ajanlarıyla (Claude Code, OpenCode, Antigravity, Cursor vb.) haftalarca/aylarca yürüttüğü projeler için hafif, modüler disk-hafıza protokolü ve mühendislik şablonları.  
+Temel ilke: **"Hafızayı sohbete değil, diske sabitle."** 5 dosyalık Çekirdek ile başlayın, opsiyonel modülleri yalnızca proje büyüdükçe açın ya da tüm repoyu doğrudan global Agent Skill ([`SKILL.md`](./SKILL.md)) olarak kurun.  
 Bu README de [`docs/standards/README.STANDARDS.md`](./docs/standards/README.STANDARDS.md) kurallarına göre yazılmıştır; kendi README'nizi hazırlarken örnek olarak kullanabilirsiniz.
+
+> **Ne zaman kullanılır / ne zaman KULLANILMAZ:** AI ajanlarıyla uzun soluklu geliştirme yapılan projelerde bağlam kaybını ve aynı çıkmaz sokaklara tekrar girmeyi kesmek için idealdir. İki günlük hackathon'larda, tek seferlik ufak betiklerde (yük > fayda) ya da halihazırda Jira/Linear + oturmuş CI/CD kullanan 15+ kişilik şirket ekiplerinde **kullanmayın**.
 
 > **Çalışmaya başlarken (geliştirici ve AI ajanı):** Tüm çalışma belgeleri `docs/` altındadır. Her oturumda önce [`docs/TODO.md`](./docs/TODO.md) (Bağlam Çapası, Hızlı Giriş, aktif sprint), sonra [`docs/ASK.md`](./docs/ASK.md) (açık sorular ve Karara Bağlananlar kapısı), sonra [`docs/NOTES.md`](./docs/NOTES.md) okunur. Bir özellik üzerinde çalışılacaksa [`docs/features/README.md`](./docs/features/README.md) dizininden yalnızca o özelliğin dosyası açılır. Varsa gizli notlar için [`docs/NOTES.local.md`](./docs/NOTES.local.example.md) ve özelliğin `.local.md` dosyası da tam yoluyla okunur (repoya girmez, arama araçları göstermez; içeriği dışarı taşınmaz). Kurallar [`docs/standards/`](./docs/standards/) altındadır.
 
@@ -51,57 +53,78 @@ Dosyaların bir iş döngüsü içinde birbirine bağlanışı (iş bitince sır
 
 ## 3. Teknoloji Yığını ve Gereksinimler
 
-- **Zorunlu:** Git, GNU Make, Bash.
+- **Zorunlu:** Git.
+- **Görev çalıştırıcı (BİRİNİ seçin):** [`just`](https://just.systems) (`justfile` — çapraz platform / Windows WSL'siz kullanım için önerilir), GNU Make (`Makefile` — Linux/macOS) veya projenizin kendi runner'ı (`package.json`, `pyproject.toml`).
 - **İsteğe bağlı:** [gitleaks](https://github.com/gitleaks/gitleaks) (secret taraması), projenizin linter / formatter araçları.
 - **Dayandığı standartlar:**
   - Conventional Commits v1.0.0 (`@commitlint/config-conventional` uyumlu)
   - Atomik commit ilkesi: refaktör ile özellik / düzeltme ayrı commitlenir
-  - Keep a Changelog + kanıt şartı (çalıştırılan test ve exit code)
-  - Self-documenting Makefile: tek başına `make` hizalı yardım menüsü basar
+  - Keep a Changelog + tekrarlanabilir doğrulama komutları (bağlayıcı kanıt CI'dadır)
+  - Self-documenting görev çalıştırıcı: tek başına `just` veya `make` hizalı yardım menüsü basar
   - 12-Factor App: yapılandırma ortam değişkeniyle ezilebilir
 
 ---
 
 ## 4. Kurulum ve Hızlı Başlangıç
 
-### 4.1. Manuel kurulum
+### 4.1. Global Agent Skill Olarak Kurulum (Önerilen)
+
+Bu repoyu ajanınızın global skills klasörüne klonladığınızda [`SKILL.md`](./SKILL.md) ve tüm şablonlar her projede otomatik görünür; kuralları her repoya kopyalamanız gerekmez ve `/init` çalıştırıldığında kurallarınız ezilmez:
+
+```bash
+# Kullandığınız AI ajanının global skills dizinine klonlayın:
+git clone https://github.com/Mefamex/mfmx-project-conventions.git ~/.claude/skills/mfmx-project-conventions
+# veya ~/.gemini/config/skills/mfmx-project-conventions
+# veya ~/.config/opencode/skills/mfmx-project-conventions
+
+# İstediğiniz zaman güncelleyin (oturum başında otomatik ağ kontrolü yapmaz; offline-safe):
+git -C ~/.claude/skills/mfmx-project-conventions pull --ff-only
+```
+
+### 4.2. Modüler Manuel Kurulum (Önce Çekirdek, Gerektikçe Opsiyoneller)
 
 ```bash
 # 1. Repoyu klonlayın
 git clone https://github.com/Mefamex/mfmx-project-conventions.git
 
-# 2. Kök şablonlarını ve versiyonlanan Git hook'larını projenizin köküne kopyalayın
-cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example,Makefile,.gitignore,.gitattributes} ./projem/
-cp -r mfmx-project-conventions/.githooks ./projem/
+# 2. Çekirdek (buradan başlayın — 5 dosya + .gitattributes)
+mkdir -p ./projem/docs
+cp mfmx-project-conventions/{.gitignore,.gitattributes} ./projem/
+cp mfmx-project-conventions/docs/{TODO.md,TODO.DONE.md,NOTES.md,STRUCTURE.md} ./projem/docs/
 
-# 3. Çalışma belgelerini docs/ altına kopyalayın (kural belgeleri de dahil)
+# 3. Opsiyonel modüller — YALNIZCA projenizin gerçekten ihtiyaç duyduklarını alın:
+#   a) Görev çalıştırıcı (BİRİNİ seçin: çapraz platform/Windows için justfile, Unix için Makefile)
+cp mfmx-project-conventions/justfile ./projem/        # veya Makefile
+#   b) Karar kuyruğu ve konu bazlı arşiv
 mkdir -p ./projem/docs/ASKED
-cp mfmx-project-conventions/docs/{TODO.md,ASK.md,NOTES.md,NOTES.local.example.md,STRUCTURE.md,TODO.DONE.md} ./projem/docs/
+cp mfmx-project-conventions/docs/ASK.md ./projem/docs/
 cp mfmx-project-conventions/docs/ASKED/_SABLON.md ./projem/docs/ASKED/
-cp -r mfmx-project-conventions/docs/standards ./projem/docs/
-
-# 3b. (İsteğe bağlı) Proje 4 veya daha fazla özelliğe ulaşınca özellik belgeleri klasörü
+#   c) Yapılandırma şablonları, gizli notlar, changelog ve versiyonlanan Git hook'ları
+cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example} ./projem/
+cp mfmx-project-conventions/docs/NOTES.local.example.md ./projem/docs/
+cp -r mfmx-project-conventions/.githooks ./projem/
+#   d) Özellik belgeleri (proje 4+ özelliğe ulaşınca)
 mkdir -p ./projem/docs/features
 cp mfmx-project-conventions/docs/features/{README.md,_SABLON.md} ./projem/docs/features/
 
-# 4. Makefile'ı yığınınıza göre doldurun; make install, config.yaml, .env ve docs/NOTES.local.md yoksa şablondan oluşturur
-cd projem && make && make install
+# 4. Görev çalıştırıcıyı yığınınıza göre doldurup yerel dosyaları + Git hook'larını kurun
+cd projem && just install    # veya make install
 ```
 
 Sonra:
 
-1. `docs/TODO.md` başındaki Bağlam ve Amaç kısmını doldurun, görevleri sıralayın. `docs/STRUCTURE.md`'yi projenizin klasörlerine göre yazın.
-2. `Makefile` içindeki `# [...]` satırlarını gerçek komutlarla değiştirin (dosyanın başındaki notlara bakın).
-3. Mimari bir ikilemde `docs/ASK.md`'ye seçenekleriyle yazın. Cevaplanan soruyu `docs/ASK.md` başındaki 6 adımla `docs/ASKED/<konu>.md` dosyasına işleyin. Sistemin öğrettiği kısıt ve elenen yolları `docs/NOTES.md`'ye kaydedin. `docs/features/` kullanıyorsanız bir özelliğin davranışını değiştiren her commit'te o özelliğin dosyasını da güncelleyin.
-4. Biten görevi `docs/TODO.DONE.md`'nin en üstüne zaman damgası ve test çıktısıyla taşıyın; kullanıcıyı etkileyen sonucu `CHANGELOG.md`'ye özetleyin.
+1. `docs/TODO.md` başındaki Bağlam ve Amaç kısmını doldurun, görevleri sıralayın. `docs/STRUCTURE.md`'yi ana klasörler ve kritik giriş noktalarıyla sınırlı tutun.
+2. `justfile` / `Makefile` içindeki `# [...]` satırlarını gerçek komutlarla değiştirin.
+3. Öğrenilen kısıtları ve elenen yolları `docs/NOTES.md`'ye kaydedin. `docs/ASK.md` veya `docs/features/` kullanıyorsanız içlerindeki kuralları izleyin.
+4. Biten görevi `docs/TODO.DONE.md`'nin en üstüne taşıyın (kayan pencere: son 10–15 iş; eskiler `docs/archive/todo.done/YYYY-MM.md` altına).
 5. `docs/standards/GIT_STANDARDS.md` kurallarıyla atomik commit atın; onay olmadan push etmeyin.
 
-### 4.2. AI ajanı ile kurulum
+### 4.3. AI Ajanı ile Kurulum (Skill Kurmadan)
 
 Kullandığınız AI ajanına şu komutu verebilirsiniz:
 
 ```text
-https://github.com/Mefamex/mfmx-project-conventions reposundaki tüm dosyaları ve kuralları incele. Mevcut projemi analiz et; şablon dosyalarını (kökte: CHANGELOG.md, config.example.yaml, .env.example, Makefile, .gitignore, .gitattributes, .githooks/; docs/ altında: TODO.md, ASK.md, NOTES.md, NOTES.local.example.md, STRUCTURE.md, TODO.DONE.md, ASKED/_SABLON.md; proje 4 veya daha fazla özellik içeriyorsa features/README.md ve features/_SABLON.md) projemin yığınına ve bağlamına göre uyarlayarak oluştur. docs/standards/ klasöründeki kural belgelerini (GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md, PRE_PUSH_CHECKLIST.md, README.STANDARDS.md) referans al. Önce eksik dosyaların listesini göster, onayımı al; bitince `make` ve `make verify` çıktısını göster. Bundan sonraki tüm adımlarda bu kurallara bağlı kal.
+https://github.com/Mefamex/mfmx-project-conventions reposunu (önce SKILL.md'den başlayarak) incele. Mevcut projemin boyutunu, yığınını ve işletim sistemini analiz et; Çekirdek dosyaları (.gitignore, .gitattributes, docs/TODO.md, docs/TODO.DONE.md, docs/NOTES.md, docs/STRUCTURE.md) ve YALNIZCA bu projeye uyan opsiyonel modülleri (justfile veya Makefile, .githooks/, docs/ASK.md + ASKED/, config.example.yaml + .env.example + docs/NOTES.local.example.md, CHANGELOG.md, docs/features/) öner. Önce önerilen listeyi gösterip onayımı al; bitince görev çalıştırıcının yardım ve verify çıktısını göster. Bundan sonraki tüm adımlarda bu kurallara bağlı kal.
 ```
 
 ---
@@ -150,10 +173,12 @@ bash scripts/check.sh
 
 Ana dizindeki dosya ve klasörler. Tüm klasörlerin ve önemli dosyaların haritası için: [`docs/STRUCTURE.md`](./docs/STRUCTURE.md).
 
+- [`SKILL.md`](./SKILL.md) — Global AI Agent Skill tanımı (offline-safe, tek komutla kurulum).
 - [`CHANGELOG.md`](./CHANGELOG.md) — Okuyucuya yönelik değişiklik özeti.
 - [`config.example.yaml`](./config.example.yaml) — Yapılandırma şablonu; gerçek `config.yaml` bundan kopyalanır ve repoya girmez.
 - [`.env.example`](./.env.example) — Ortam değişkeni şablonu; gerçek `.env` repoya girmez.
-- [`Makefile`](./Makefile) — Tek komutla yaşam döngüsü; tek başına `make` yardım menüsünü basar.
+- [`justfile`](./justfile) — Çapraz platform görev çalıştırıcı (Windows WSL'siz, macOS, Linux); tek başına `just` komutları listeler.
+- [`Makefile`](./Makefile) — Unix görev çalıştırıcı; tek başına `make` yardım menüsünü basar (`justfile` veya `Makefile`'dan biri seçilir).
 - [`.gitignore`](./.gitignore) — Secret, yerel ayar, önbellek, derleme ve OS artıkları.
 - [`.gitattributes`](./.gitattributes) — Çapraz platform satır sonu (`eol=lf` varsayılanı, Windows betikleri CRLF), binary koruması ve `merge=union`.
 - [`.githooks/`](./.githooks/) — Versiyonlanan Git hook'ları (`pre-commit`, `pre-push`); `make install` ile `core.hooksPath` üzerinden etkinleşir.

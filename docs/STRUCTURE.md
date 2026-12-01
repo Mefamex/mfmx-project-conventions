@@ -38,14 +38,16 @@
 ```text
 - README.md                        # Vitrin (İngilizce): ne olduğu, nasıl kurulur, nasıl kullanılır
 - README.tr.md                     # README'nin Türkçe sürümü; iki dosya birlikte güncellenir
+- SKILL.md                         # Global AI Agent Skill tanımı (offline-safe, /init korumalı tek komut kurulum)
 - assets/
     - social-preview.png           # README görseli ve GitHub sosyal önizleme görseli (1280×640)
 - CHANGELOG.md                     # Okuyucuya yönelik değişiklik özeti (en yeni üstte)
 - config.example.yaml              # Yapılandırma şablonu; gerçek config.yaml bundan kopyalanır
-- config.yaml                      # (repoda yok) Gerçek ayarlar; make install oluşturur
+- config.yaml                      # (repoda yok) Gerçek ayarlar; make/just install oluşturur
 - .env.example                     # Ortam değişkeni şablonu; gerçek .env repoya girmez
-- .env                             # (repoda yok) Gerçek ortam değişkenleri ve secret'lar; make install oluşturur
-- Makefile                         # install, run, verify, clean... (make = yardım menüsü)
+- .env                             # (repoda yok) Gerçek ortam değişkenleri ve secret'lar; make/just install oluşturur
+- justfile                         # Platform bağımsız görev çalıştırıcı (Windows WSL gerektirmez, macOS, Linux)
+- Makefile                         # Unix görev çalıştırıcı: install, run, verify, clean... (projede sadece biri seçilir)
 - .gitattributes                   # Çapraz platform satır sonu (EOL), binary koruması ve merge=union
 - ...                              # LICENSE, .gitignore
 - .githooks/

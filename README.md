@@ -10,16 +10,18 @@
 | **Website**  | [https://mefamex.com](https://mefamex.com)                     |
 | **License**  | MIT                                                            |
 | **Created**  | 2026-11-07                                                     |
-| **Updated**  | 2026-11-26                                                     |
-| **Stack**    | Markdown, YAML, GNU Make, Bash (Git hook)                      |
-| **Platform** | Language and platform agnostic; any Git repository             |
+| **Updated**  | 2026-12-01                                                     |
+| **Stack**    | Markdown, YAML, just / GNU Make, Bash (Git hooks)              |
+| **Platform** | Linux, macOS, Windows (native via `just`, no WSL); any Git repo|
 | **Status**   | Active Development                                             |
 
-Project management, documentation and version-control templates (plus a guide) for both developers and AI coding agents (Claude Code, OpenCode, Antigravity, Cursor, etc.).
-Core principle: **"Pin memory to disk, not to chat."** Copy the files as they are, or use this guide to fill in whatever your own project is missing.
+A lightweight, modular disk-memory protocol and engineering conventions kit for **solo developers and small teams (1–3 people)** running multi-week or multi-month projects with AI coding agents (Claude Code, OpenCode, Antigravity, Cursor, etc.).  
+Core principle: **"Pin memory to disk, not to chat."** Start with the 5-file Core, turn on optional modules only as the project grows, or install the whole repo directly as a global Agent Skill ([`SKILL.md`](./SKILL.md)).  
 This README itself follows the rules in [`docs/standards/README.STANDARDS.md`](./docs/standards/README.STANDARDS.md), so you can use it as an example for your own.
 
-> **Language note:** The template files under `docs/` are currently written in **Turkish**. The structure, file names and workflow are language-neutral, and AI agents read and adapt them without issue (the agent prompt in [4.2](#42-setup-with-an-ai-agent) asks them to generate the files in your language). English template translations are on the roadmap; contributions are welcome.
+> **When to use / when NOT to use:** Ideal for long-running projects with AI agents where losing context or repeating dead ends costs hours. **Skip it** for 2-day hackathons, tiny one-off scripts (overhead > benefit), or 15+ person enterprise teams already running Jira/Linear + mature CI/CD workflows.
+
+> **Language note:** The template files under `docs/` are currently written in **Turkish**, while [`SKILL.md`](./SKILL.md) and this README are in **English** for LLM token efficiency and global use. AI agents read and adapt the templates into your language without issue (see [4.3](#43-setup-with-an-ai-agent-without-installing-the-skill)).
 
 > **Starting a session (developer or AI agent):** All working documents live under `docs/`. Every session reads [`docs/TODO.md`](./docs/TODO.md) first (Context Anchor, Quick Start, active sprint), then [`docs/ASK.md`](./docs/ASK.md) (open questions and the Decided gate), then [`docs/NOTES.md`](./docs/NOTES.md). When working on a single feature, open only that feature's file from [`docs/features/README.md`](./docs/features/README.md). If present, private notes in [`docs/NOTES.local.md`](./docs/NOTES.local.example.md) and the feature's `.local.md` file are read by full path too (they never enter the repo, search tools don't show them, and their content is never copied out). Rules live under [`docs/standards/`](./docs/standards/).
 
@@ -61,59 +63,80 @@ How the files connect inside one work cycle (when a task is done, go back to `do
 
 ## 3. Tech Stack and Requirements
 
-- **Required:** Git, GNU Make, Bash.
+- **Required:** Git.
+- **Task runner (pick ONE):** [`just`](https://just.systems) (`justfile` — recommended for cross-platform / Windows without WSL), GNU Make (`Makefile` — Linux/macOS), or your stack's native runner (`package.json`, `pyproject.toml`).
 - **Optional:** [gitleaks](https://github.com/gitleaks/gitleaks) (secret scanning), your project's own linters / formatters.
 - **Built on these standards:**
   - Conventional Commits v1.0.0 (`@commitlint/config-conventional` compatible)
   - Atomic commits: refactors are committed separately from features / fixes
-  - Keep a Changelog, plus an evidence rule (the test that was run and its exit code)
-  - Self-documenting Makefile: plain `make` prints an aligned help menu
+  - Keep a Changelog, plus repeatable verification commands (with CI as the authoritative gate)
+  - Self-documenting task runner: plain `just` or `make` prints an aligned help menu
   - 12-Factor App: configuration can be overridden with environment variables
 
 ---
 
 ## 4. Installation and Quick Start
 
-### 4.1. Manual setup
+### 4.1. Install as a Global Agent Skill (Recommended)
+
+Cloning this repo into your agent's global skills folder exposes [`SKILL.md`](./SKILL.md) and all templates across every project—without copy-pasting rules into each repo and without `/init` overwriting your conventions:
+
+```bash
+# Pick the global skills directory your AI agent uses:
+git clone https://github.com/Mefamex/mfmx-project-conventions.git ~/.claude/skills/mfmx-project-conventions
+# or ~/.gemini/config/skills/mfmx-project-conventions
+# or ~/.config/opencode/skills/mfmx-project-conventions
+
+# Update whenever you want (never runs automatically on session startup; offline-safe):
+git -C ~/.claude/skills/mfmx-project-conventions pull --ff-only
+```
+
+### 4.2. Modular Manual Setup (Core First, Optional as Needed)
 
 ```bash
 # 1. Clone the repo
 git clone https://github.com/Mefamex/mfmx-project-conventions.git
 
-# 2. Copy the root templates and versioned Git hooks into your project root
-cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example,Makefile,.gitignore,.gitattributes} ./myproject/
-cp -r mfmx-project-conventions/.githooks ./myproject/
+# 2. Core (start here — 5 files + .gitattributes)
+mkdir -p ./myproject/docs
+cp mfmx-project-conventions/{.gitignore,.gitattributes} ./myproject/
+cp mfmx-project-conventions/docs/{TODO.md,TODO.DONE.md,NOTES.md,STRUCTURE.md} ./myproject/docs/
 
-# 3. Copy the working documents (including the rule documents) under docs/
+# 3. Optional modules — copy ONLY what your project actually needs:
+#   a) Task runner (pick ONE: justfile for cross-platform/Windows, or Makefile for Unix)
+cp mfmx-project-conventions/justfile ./myproject/        # or Makefile
+#   b) Decision queue & per-topic archive
 mkdir -p ./myproject/docs/ASKED
-cp mfmx-project-conventions/docs/{TODO.md,ASK.md,NOTES.md,NOTES.local.example.md,STRUCTURE.md,TODO.DONE.md} ./myproject/docs/
+cp mfmx-project-conventions/docs/ASK.md ./myproject/docs/
 cp mfmx-project-conventions/docs/ASKED/_SABLON.md ./myproject/docs/ASKED/
-cp -r mfmx-project-conventions/docs/standards ./myproject/docs/
-
-# 3b. (Optional) Feature docs folder, once the project has 4 or more features
+#   c) Config templates, private notes, changelog & versioned Git hooks
+cp mfmx-project-conventions/{CHANGELOG.md,config.example.yaml,.env.example} ./myproject/
+cp mfmx-project-conventions/docs/NOTES.local.example.md ./myproject/docs/
+cp -r mfmx-project-conventions/.githooks ./myproject/
+#   d) Feature docs (once the project has 4+ features)
 mkdir -p ./myproject/docs/features
 cp mfmx-project-conventions/docs/features/{README.md,_SABLON.md} ./myproject/docs/features/
 
-# 4. Fill the Makefile in for your stack; make install creates config.yaml, .env and docs/NOTES.local.md from the templates if they are missing
-cd myproject && make && make install
+# 4. Fill in your task runner and initialize local files + Git hooks
+cd myproject && just install    # or make install
 ```
 
 Then:
 
-1. Fill in the Context and Purpose section at the top of `docs/TODO.md` and order your tasks. Write `docs/STRUCTURE.md` to match your project's folders.
-2. Replace the `# [...]` lines in the `Makefile` with real commands (see the notes at the top of the file).
-3. When you hit an architectural dilemma, write it into `docs/ASK.md` with its options. Move an answered question into a `docs/ASKED/<topic>.md` file using the 6 steps at the top of `docs/ASK.md`. Record constraints the system taught you and paths you rejected in `docs/NOTES.md`. If you use `docs/features/`, update a feature's file in every commit that changes that feature's behavior.
-4. Move a finished task to the top of `docs/TODO.DONE.md` with a timestamp and test output; summarize user-facing results in `CHANGELOG.md`.
+1. Fill in the Context and Purpose section at the top of `docs/TODO.md` and order your tasks. Keep `docs/STRUCTURE.md` focused on top-level folders and key entry points.
+2. Replace the `# [...]` lines in your `justfile` / `Makefile` with real commands.
+3. Log rejected paths and measured constraints in `docs/NOTES.md`. If using `docs/ASK.md` or `docs/features/`, follow their inline rules.
+4. Move finished tasks to the top of `docs/TODO.DONE.md` (rolling window of 10–15 items; older entries go to `docs/archive/todo.done/YYYY-MM.md`).
 5. Make atomic commits following `docs/standards/GIT_STANDARDS.md`; never push without approval.
 
 > `_SABLON.md` means "template" in Turkish.
 
-### 4.2. Setup with an AI agent
+### 4.3. Setup with an AI Agent (Without Installing the Skill)
 
 Give your AI agent this prompt:
 
 ```text
-Review every file and rule in the https://github.com/Mefamex/mfmx-project-conventions repository. Analyze my current project, then create the template files adapted to my project's stack and context (at the root: CHANGELOG.md, config.example.yaml, .env.example, Makefile, .gitignore, .gitattributes, .githooks/; under docs/: TODO.md, ASK.md, NOTES.md, NOTES.local.example.md, STRUCTURE.md, TODO.DONE.md, ASKED/_SABLON.md; if the project has 4 or more features, also features/README.md and features/_SABLON.md). Write the generated files in English (or in the language I use with you). Use the rule documents in docs/standards/ (GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md, PRE_PUSH_CHECKLIST.md, README.STANDARDS.md) as your reference. First show me the list of missing files and get my approval; when you are done, show me the output of `make` and `make verify`. Follow these rules in every step from now on.
+Review https://github.com/Mefamex/mfmx-project-conventions (start with SKILL.md). Analyze my current project's size, stack and OS, then propose the Core files (.gitignore, .gitattributes, docs/TODO.md, docs/TODO.DONE.md, docs/NOTES.md, docs/STRUCTURE.md) plus ONLY the optional modules that fit this project (justfile or Makefile, .githooks/, docs/ASK.md + ASKED/, config.example.yaml + .env.example + docs/NOTES.local.example.md, CHANGELOG.md, docs/features/). Write the generated files in English (or in the language I use with you). First show me the proposed list and get my approval; when done, run the task runner's help and verify commands and show real output. Follow these rules in every step from now on.
 ```
 
 ---
@@ -162,10 +185,12 @@ bash scripts/check.sh
 
 Files and folders in the root directory. For a map of all folders and important files: [`docs/STRUCTURE.md`](./docs/STRUCTURE.md).
 
+- [`SKILL.md`](./SKILL.md) — Global AI Agent Skill definition (offline-safe, single-command install).
 - [`CHANGELOG.md`](./CHANGELOG.md) — Reader-facing summary of changes.
 - [`config.example.yaml`](./config.example.yaml) — Configuration template; the real `config.yaml` is copied from it and never enters the repo.
 - [`.env.example`](./.env.example) — Environment variable template; the real `.env` never enters the repo.
-- [`Makefile`](./Makefile) — One-command lifecycle; plain `make` prints the help menu.
+- [`justfile`](./justfile) — Cross-platform task runner (Windows without WSL, macOS, Linux); plain `just` lists commands.
+- [`Makefile`](./Makefile) — Unix task runner; plain `make` prints the help menu (pick either `justfile` or `Makefile`).
 - [`.gitignore`](./.gitignore) — Secrets, local settings, caches, build output and OS leftovers.
 - [`.gitattributes`](./.gitattributes) — Cross-platform EOL (`eol=lf` baseline, CRLF for Windows scripts), binary protection and `merge=union` for append-only logs.
 - [`.githooks/`](./.githooks/) — Versioned Git hooks (`pre-commit`, `pre-push`), activated via `core.hooksPath` in `make install`.
