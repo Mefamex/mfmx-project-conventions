@@ -13,6 +13,12 @@
 
 ---
 
+## 2026-12-12 | v3.0.1 | Better AI setup prompt and SKILL.md fixes
+
+- **AI setup prompt (README 4.3) :** Rewritten as six steps: read, analyze, propose and wait, apply, make it permanent, verify. The agent now saves the conventions to the project's own instruction file (`AGENTS.md`, `CLAUDE.md`, etc.), so they still apply in later sessions without the skill installed. It also merges into existing files instead of overwriting them, uses the real templates, removes sample content, and does not commit or push without approval. `README.tr.md` has the same prompt in Turkish.
+- **`SKILL.md` fixes :** Corrected the leftover Turkish keyword `Revizyon:` to `Revision:` to match `docs/NOTES.md`, added the missing `docs/NOTES.md` archive rule (~250-300 lines → `docs/archive/notes/YYYY.md`), and added a "Use when..." trigger to the description so agents know when to load the skill.
+- **How to update :** If you installed the skill with `git clone`, run `git pull --ff-only` in its folder. No template files changed.
+
 ## 2026-12-02 | v3.0.0 | Modular protocol, English templates, global SKILL.md, justfile, and versioned hooks
 
 - **Breaking Change — Canonical English templates :** All templates, rulebooks (`docs/standards/`), Git hooks, task runners, and `scripts/check.sh` are now standardized in English for LLM token efficiency and global adoption (`README.tr.md` remains as the Turkish showcase). `docs/ASKED/_SABLON.md` and `docs/features/_SABLON.md` were **Renamed** to `_TEMPLATE.md`, and the template header marker changed from `Şablon: https` to `Template: https`.
