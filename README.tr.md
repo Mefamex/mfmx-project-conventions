@@ -140,7 +140,7 @@ Kaynak: https://github.com/Mefamex/mfmx-project-conventions
    - Şablonları bu projenin gerçek bilgileriyle doldur. Yer tutucuları ve örnek kayıtları kaldır, kaynak reponun kendi CHANGELOG geçmişini kopyalama. Emin olmadığında tahmin etme, bana sor.
    - Dosyaları benimle konuştuğun dilde yaz.
 
-5. KALICI YAP: docs/standards/GIT_STANDARDS.md dosyasını bu projeye kopyala. Oturum başında yüklediğin talimat dosyasına (AGENTS.md, CLAUDE.md, GEMINI.md vb.) kısa bir "Proje standartları" bölümü ekle: oturum okuma sırası (docs/TODO.md, varsa docs/ASK.md, docs/NOTES.md, docs/STRUCTURE.md), docs/standards/GIT_STANDARDS.md linki ve "onayım olmadan push yapma" kuralı.
+5. KALICI YAP: docs/standards/ içindeki GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md ve PRE_PUSH_CHECKLIST.md dosyalarını bu projede aynı klasöre kopyala, atladığın dosyalara giden linkleri düzelt. Oturum başında yüklediğin talimat dosyasına (AGENTS.md, CLAUDE.md, GEMINI.md vb.) kısa bir "Proje standartları" bölümü ekle: oturum okuma sırası (docs/TODO.md, varsa docs/ASK.md, docs/NOTES.md, docs/STRUCTURE.md), docs/standards/GIT_STANDARDS.md linki ve "onayım olmadan push yapma" kuralı.
 
 6. DOĞRULA: Görev çalıştırıcının yardım ve verify komutlarını (yoksa projenin kendi test/lint komutlarını) çalıştırıp gerçek çıktıyı göster. Ardından git status çıktısını göster; oluşturduğun, birleştirdiğin ve atladığın dosyaları listele, geçici klonu sil. Onayım olmadan commit atma; açık onayım olmadan asla push yapma.
 ```

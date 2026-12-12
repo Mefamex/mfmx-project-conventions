@@ -150,7 +150,7 @@ Source: https://github.com/Mefamex/mfmx-project-conventions
    - Fill the templates with real facts from this project. Remove placeholders and sample entries, and do not copy the source repo's own CHANGELOG history. Ask me when you are unsure; do not guess.
    - Write in English, or in the language I use with you.
 
-5. MAKE IT PERMANENT: Copy docs/standards/GIT_STANDARDS.md into this project. Add a short "Project conventions" section to the instruction file you load at startup (AGENTS.md, CLAUDE.md, GEMINI.md, etc.) with the session read order (docs/TODO.md, docs/ASK.md if present, docs/NOTES.md, docs/STRUCTURE.md), a link to docs/standards/GIT_STANDARDS.md, and the rule "never push without my approval".
+5. MAKE IT PERMANENT: Copy GIT_STANDARDS.md, PRE_COMMIT_CHECKLIST.md and PRE_PUSH_CHECKLIST.md from docs/standards/ into the same folder of this project, and fix links to files you skipped. Add a short "Project conventions" section to the instruction file you load at startup (AGENTS.md, CLAUDE.md, GEMINI.md, etc.) with the session read order (docs/TODO.md, docs/ASK.md if present, docs/NOTES.md, docs/STRUCTURE.md), a link to docs/standards/GIT_STANDARDS.md, and the rule "never push without my approval".
 
 6. VERIFY: Run the task runner's help and verify commands (or the project's own test/lint commands) and show the real output. Then show git status, list what you created, merged and skipped, and delete the temporary clone. Do not commit until I approve; never push without my explicit approval.
 ```
