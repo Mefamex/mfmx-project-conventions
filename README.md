@@ -10,7 +10,7 @@
 | **Website**  | [https://mefamex.com](https://mefamex.com)                     |
 | **License**  | MIT                                                            |
 | **Created**  | 2026-11-07                                                     |
-| **Updated**  | 2026-12-02                                                     |
+| **Updated**  | 2026-12-12                                                     |
 | **Stack**    | Markdown, YAML, just / GNU Make, Bash (Git hooks)              |
 | **Platform** | Linux, macOS, Windows (native via `just`, no WSL); any Git repo|
 | **Status**   | Active Development                                             |
@@ -131,10 +131,28 @@ Then:
 
 ### 4.3. Setup with an AI Agent (Without Installing the Skill)
 
-Give your AI agent this prompt:
+Open your project in your AI agent and give it this prompt. Because no skill is installed, step 5 writes the rules to disk so they survive into the next session:
 
 ```text
-Review https://github.com/Mefamex/mfmx-project-conventions (start with SKILL.md). Analyze my current project's size, stack and OS, then propose the Core files (.gitignore, .gitattributes, docs/TODO.md, docs/TODO.DONE.md, docs/NOTES.md, docs/STRUCTURE.md) plus ONLY the optional modules that fit this project (justfile or Makefile, .githooks/, docs/ASK.md + ASKED/, config.example.yaml + .env.example + docs/NOTES.local.example.md, CHANGELOG.md, docs/features/). Write the generated files in English (or in the language I use with you). First show me the proposed list and get my approval; when done, run the task runner's help and verify commands and show real output. Follow these rules in every step from now on.
+Set up the MFMX project conventions in this project.
+Source: https://github.com/Mefamex/mfmx-project-conventions
+
+1. READ: Clone the source into a temporary folder outside this project (if you cannot clone, read the raw files). Read SKILL.md first, then docs/standards/GIT_STANDARDS.md. Use the real template files; do not recreate them from memory.
+
+2. ANALYZE (change nothing yet): Check this project's size, stack, OS, CI, existing docs, task runner and Git hooks. If it is a tiny script or a short-lived project, say so and recommend skipping the setup.
+
+3. PROPOSE AND WAIT: Show me a table with file, action (create / merge / skip) and a one-line reason, then wait for my approval.
+   - Core: .gitignore, .gitattributes, docs/TODO.md, docs/TODO.DONE.md, docs/NOTES.md, docs/STRUCTURE.md
+   - Optional, ONLY if this project needs it: one task runner (justfile, Makefile or the stack's own), .githooks/, docs/ASK.md + docs/ASKED/, config.example.yaml + .env.example, docs/NOTES.local.example.md, CHANGELOG.md, docs/features/ (4+ features)
+
+4. APPLY only what I approved:
+   - Never overwrite or delete existing files; merge into them and keep my content.
+   - Fill the templates with real facts from this project. Remove placeholders and sample entries, and do not copy the source repo's own CHANGELOG history. Ask me when you are unsure; do not guess.
+   - Write in English, or in the language I use with you.
+
+5. MAKE IT PERMANENT: Copy docs/standards/GIT_STANDARDS.md into this project. Add a short "Project conventions" section to the instruction file you load at startup (AGENTS.md, CLAUDE.md, GEMINI.md, etc.) with the session read order (docs/TODO.md, docs/ASK.md if present, docs/NOTES.md, docs/STRUCTURE.md), a link to docs/standards/GIT_STANDARDS.md, and the rule "never push without my approval".
+
+6. VERIFY: Run the task runner's help and verify commands (or the project's own test/lint commands) and show the real output. Then show git status, list what you created, merged and skipped, and delete the temporary clone. Do not commit until I approve; never push without my explicit approval.
 ```
 
 ---

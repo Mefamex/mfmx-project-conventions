@@ -10,7 +10,7 @@
 | **Website**  | [https://mefamex.com](https://mefamex.com)                     |
 | **License**  | MIT                                                            |
 | **Created**  | 2026-11-07                                                     |
-| **Updated**  | 2026-12-02                                                     |
+| **Updated**  | 2026-12-12                                                     |
 | **Stack**    | Markdown, YAML, just / GNU Make, Bash (Git hook)               |
 | **Platform** | Linux, macOS, Windows (`just` ile WSL'siz); her Git deposu     |
 | **Status**   | Active Development                                             |
@@ -121,10 +121,28 @@ Sonra:
 
 ### 4.3. AI Ajanı ile Kurulum (Skill Kurmadan)
 
-Kullandığınız AI ajanına şu komutu verebilirsiniz:
+Projenizi AI ajanınızda açıp şu promptu verin. Skill kurulu olmadığı için 5. adım kuralları diske yazar; böylece sonraki oturumda da geçerli kalırlar:
 
 ```text
-https://github.com/Mefamex/mfmx-project-conventions reposunu (önce SKILL.md'den başlayarak) incele. Mevcut projemin boyutunu, yığınını ve işletim sistemini analiz et; Çekirdek dosyaları (.gitignore, .gitattributes, docs/TODO.md, docs/TODO.DONE.md, docs/NOTES.md, docs/STRUCTURE.md) ve YALNIZCA bu projeye uyan opsiyonel modülleri (justfile veya Makefile, .githooks/, docs/ASK.md + ASKED/, config.example.yaml + .env.example + docs/NOTES.local.example.md, CHANGELOG.md, docs/features/) öner. Önce önerilen listeyi gösterip onayımı al; bitince görev çalıştırıcının yardım ve verify çıktısını göster. Bundan sonraki tüm adımlarda bu kurallara bağlı kal.
+Bu projeye MFMX proje standartlarını kur.
+Kaynak: https://github.com/Mefamex/mfmx-project-conventions
+
+1. OKU: Kaynağı bu projenin dışında geçici bir klasöre klonla (klonlayamıyorsan ham dosyaları oku). Önce SKILL.md'yi, sonra docs/standards/GIT_STANDARDS.md'yi oku. Gerçek şablon dosyalarını kullan; ezberden yeniden yazma.
+
+2. ANALİZ ET (henüz hiçbir şeyi değiştirme): Projenin boyutunu, yığınını, işletim sistemini, CI'ını, mevcut belgelerini, görev çalıştırıcısını ve Git hook'larını incele. Küçük bir betik veya kısa ömürlü bir projeyse bunu söyle ve kurulumu atlamayı öner.
+
+3. ÖNER VE BEKLE: Dosya, işlem (oluştur / birleştir / atla) ve tek satırlık gerekçe içeren bir tablo göster, sonra onayımı bekle.
+   - Çekirdek: .gitignore, .gitattributes, docs/TODO.md, docs/TODO.DONE.md, docs/NOTES.md, docs/STRUCTURE.md
+   - Opsiyonel, YALNIZCA bu projenin ihtiyacı varsa: tek bir görev çalıştırıcı (justfile, Makefile veya yığının kendi aracı), .githooks/, docs/ASK.md + docs/ASKED/, config.example.yaml + .env.example, docs/NOTES.local.example.md, CHANGELOG.md, docs/features/ (4+ özellik)
+
+4. UYGULA (yalnızca onayladıklarımı):
+   - Mevcut dosyaların üzerine yazma, onları silme; içeriğimi koruyarak birleştir.
+   - Şablonları bu projenin gerçek bilgileriyle doldur. Yer tutucuları ve örnek kayıtları kaldır, kaynak reponun kendi CHANGELOG geçmişini kopyalama. Emin olmadığında tahmin etme, bana sor.
+   - Dosyaları benimle konuştuğun dilde yaz.
+
+5. KALICI YAP: docs/standards/GIT_STANDARDS.md dosyasını bu projeye kopyala. Oturum başında yüklediğin talimat dosyasına (AGENTS.md, CLAUDE.md, GEMINI.md vb.) kısa bir "Proje standartları" bölümü ekle: oturum okuma sırası (docs/TODO.md, varsa docs/ASK.md, docs/NOTES.md, docs/STRUCTURE.md), docs/standards/GIT_STANDARDS.md linki ve "onayım olmadan push yapma" kuralı.
+
+6. DOĞRULA: Görev çalıştırıcının yardım ve verify komutlarını (yoksa projenin kendi test/lint komutlarını) çalıştırıp gerçek çıktıyı göster. Ardından git status çıktısını göster; oluşturduğun, birleştirdiğin ve atladığın dosyaları listele, geçici klonu sil. Onayım olmadan commit atma; açık onayım olmadan asla push yapma.
 ```
 
 ---
