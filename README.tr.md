@@ -228,7 +228,8 @@ Ana dizindeki dosya ve klasörler. Tüm klasörlerin ve önemli dosyaların hari
     - [`install-skill.sh`](./scripts/install-skill.sh) / [`install-skill.ps1`](./scripts/install-skill.ps1) — Bu repoyu global ajan skill'i olarak klonlar ve var olan ajan klasörlerini bağlar.
     - [`check-update.sh`](./scripts/check-update.sh) / [`check-update.ps1`](./scripts/check-update.ps1) — Salt okunur sürüm kontrolü; asla pull yapmaz.
 - [`.github/`](./.github/) — GitHub ayarları.
-    - [`workflows/check.yml`](./.github/workflows/check.yml) — Her PR'da ve `main`'e push'ta `scripts/check.sh`'i çalıştıran CI.
+    - [`workflows/check.yml`](./.github/workflows/check.yml) — CI: Linux'ta `scripts/check.sh`, Windows'ta PowerShell smoke testleri; her PR'da ve `main`'e push'ta.
+    - [`scripts/windows-smoke.ps1`](./.github/scripts/windows-smoke.ps1) — Skill yardımcı script'leri için Windows smoke testi (parser, junction, çevrimdışı güncelleme kontrolü).
 - [`docs/`](./docs/) — Tüm çalışma belgeleri ve kurallar.
     - [`TODO.md`](./docs/TODO.md) — Giriş kapısı: Bağlam Çapası, Hızlı Giriş, aktif sprint ve backlog.
     - [`ASK.md`](./docs/ASK.md) — Açık sorular, onay bekleyen "Kendi Kararım" kayıtları ve sonda Karara Bağlananlar kapısı.

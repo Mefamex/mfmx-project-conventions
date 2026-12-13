@@ -10,6 +10,8 @@
     Canonical clone location. Default: ~/.agents/skills/mfmx-project-conventions
 .PARAMETER RepoUrl
     Git remote to clone from.
+.PARAMETER AgentHome
+    Home directory that contains the agent folders. Defaults to $HOME.
 .PARAMETER DryRun
     Show the actions without changing anything.
 #>
@@ -17,6 +19,7 @@
 param(
     [string]$Target = (Join-Path $HOME '.agents/skills/mfmx-project-conventions'),
     [string]$RepoUrl = 'https://github.com/Mefamex/mfmx-project-conventions.git',
+    [string]$AgentHome = $HOME,
     [switch]$DryRun
 )
 
@@ -26,17 +29,6 @@ $PSNativeCommandUseErrorActionPreference = $false
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     throw 'git is not installed or not on PATH.'
 }
-
-$agentDirs = @(
-    (Join-Path $HOME '.claude/skills'),
-    (Join-Path $HOME '.gemini/config/skills'),
-    (Join-Path $HOME '.codex/skills'),
-    (Join-Path $HOME '.copilot/skills'),
-    (Join-Path $HOME '.cline/skills'),
-    (Join-Path $HOME '.pi/agent/skills'),
-    (Join-Path $HOME '.qwen/skills'),
-    (Join-Path $HOME '.config/opencode/skills')
-)
 
 Write-Host "==> Skill target: $Target"
 Write-Host "==> Repository : $RepoUrl"
@@ -60,17 +52,33 @@ else {
     if ($LASTEXITCODE -ne 0) { throw "git clone failed with exit code $LASTEXITCODE" }
 }
 
+$agentDirs = @(
+    (Join-Path $AgentHome '.claude/skills'),
+    (Join-Path $AgentHome '.gemini/config/skills'),
+    (Join-Path $AgentHome '.codex/skills'),
+    (Join-Path $AgentHome '.copilot/skills'),
+    (Join-Path $AgentHome '.cline/skills'),
+    (Join-Path $AgentHome '.pi/agent/skills'),
+    (Join-Path $AgentHome '.qwen/skills'),
+    (Join-Path $AgentHome '.config/opencode/skills')
+)
+
+function Get-NormalizedPath {
+    param([string]$Path)
+    if (-not $Path) { return '' }
+    $clean = $Path -replace '^\\\\\?\\', ''
+    return [System.IO.Path]::GetFullPath($clean).TrimEnd('\')
+}
+
 $status = 0
 foreach ($dir in $agentDirs) {
     if (-not (Test-Path $dir -PathType Container)) { continue }
     $link = Join-Path $dir 'mfmx-project-conventions'
 
     if (Test-Path $link) {
-        $resolved = $null
-        $targetResolved = $null
-        try { $resolved = (Resolve-Path $link).Path } catch { }
-        try { $targetResolved = (Resolve-Path $Target).Path } catch { }
-        if ($resolved -and $targetResolved -and $resolved -eq $targetResolved) {
+        $item = Get-Item $link -Force
+        $linkTarget = if ($item.LinkType -eq 'Junction') { @($item.Target)[0] } else { $null }
+        if ($linkTarget -and (Get-NormalizedPath $linkTarget) -eq (Get-NormalizedPath $Target)) {
             Write-Host "==> OK (already linked): $link"
         }
         else {

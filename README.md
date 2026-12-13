@@ -240,7 +240,8 @@ Files and folders in the root directory. For a map of all folders and important 
     - [`install-skill.sh`](./scripts/install-skill.sh) / [`install-skill.ps1`](./scripts/install-skill.ps1) — Clone this repo as a global agent skill and link existing agent folders.
     - [`check-update.sh`](./scripts/check-update.sh) / [`check-update.ps1`](./scripts/check-update.ps1) — Read-only release check; never pulls.
 - [`.github/`](./.github/) — GitHub settings.
-    - [`workflows/check.yml`](./.github/workflows/check.yml) — CI that runs `scripts/check.sh` on every PR and on every push to `main`.
+    - [`workflows/check.yml`](./.github/workflows/check.yml) — CI: `scripts/check.sh` on Linux plus PowerShell smoke tests on Windows for every PR and push to `main`.
+    - [`scripts/windows-smoke.ps1`](./.github/scripts/windows-smoke.ps1) — Windows smoke test for the skill helper scripts (parser, junction, offline update check).
 - [`docs/`](./docs/) — All working documents and rules.
     - [`TODO.md`](./docs/TODO.md) — Entry gate: Context Anchor, Quick Start, active sprint and backlog.
     - [`ASK.md`](./docs/ASK.md) — Open questions, "My Own Decision" records awaiting approval, and the Decided gate at the end.
