@@ -17,7 +17,9 @@ All full templates and rule documents live alongside this `SKILL.md` in the same
 ## 0. Offline-Safe Sync Rule
 
 - **Never run automatic `git pull` or network checks at the start of every session.** Offline environments, slow networks, or dirty local clones must never block work.
-- Check for template updates **only** when setting up a new project or when the user explicitly asks to sync/update conventions.
+- Check for template updates **only** when setting up a new project or when the user explicitly asks to sync/update conventions. Then run `scripts/check-update.sh` (or `just skill-check-update`); it is read-only and never pulls.
+- If an update exists, show the version, the `CHANGELOG.md` link and the manual command, then ask. Never run `git pull --ff-only` without approval; an updated skill only takes effect in a new session.
+- Global install (only when the user asks): clone this repository into the agent's skills directory (for example `~/.agents/skills/mfmx-project-conventions`) or run `scripts/install-skill.sh` / `just skill-install`. See README section 4.1.
 
 ---
 

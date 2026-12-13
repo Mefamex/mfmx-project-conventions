@@ -79,17 +79,39 @@ How the files connect inside one work cycle (when a task is done, go back to `do
 
 ### 4.1. Install as a Global Agent Skill (Recommended)
 
-Cloning this repo into your agent's global skills folder exposes [`SKILL.md`](./SKILL.md) and all templates across every project—without copy-pasting rules into each repo and without `/init` overwriting your conventions:
+Cloning this repo into your agent's global skills folder exposes [`SKILL.md`](./SKILL.md) and all templates across every project—without copy-pasting rules into each repo and without `/init` overwriting your conventions.
+
+The canonical location is `~/.agents/skills/mfmx-project-conventions`; agents that only read their own folder get a symlink:
 
 ```bash
-# Pick the global skills directory your AI agent uses:
-git clone https://github.com/Mefamex/mfmx-project-conventions.git ~/.claude/skills/mfmx-project-conventions
-# or ~/.gemini/config/skills/mfmx-project-conventions
-# or ~/.config/opencode/skills/mfmx-project-conventions
-
-# Update whenever you want (never runs automatically on session startup; offline-safe):
-git -C ~/.claude/skills/mfmx-project-conventions pull --ff-only
+git clone https://github.com/Mefamex/mfmx-project-conventions.git ~/.agents/skills/mfmx-project-conventions
+ln -sfn ~/.agents/skills/mfmx-project-conventions ~/.claude/skills/mfmx-project-conventions
+# repeat for existing folders: ~/.gemini/config/skills, ~/.codex/skills,
+# ~/.copilot/skills, ~/.cline/skills, ~/.pi/agent/skills, ~/.qwen/skills,
+# ~/.config/opencode/skills
 ```
+
+Or let the helper do it (it links only agent folders that already exist and never overwrites):
+
+```bash
+scripts/install-skill.sh --dry-run   # show the plan first
+scripts/install-skill.sh             # clone + link
+just skill-install                  # same via the task runner
+```
+
+Check for a newer release at bootstrap or on demand (read-only, never pulls):
+
+```bash
+scripts/check-update.sh              # or: just skill-check-update
+```
+
+If an update exists, apply it manually and start a new agent session (the loaded skill is not reloaded mid-session):
+
+```bash
+git -C ~/.agents/skills/mfmx-project-conventions pull --ff-only
+```
+
+> **Windows:** `just skill-install` and `just skill-check-update` run native PowerShell recipes (no WSL or Git Bash) and use directory junctions instead of symlinks.
 
 ### 4.2. Modular Manual Setup (Core First, Optional as Needed)
 
@@ -213,8 +235,10 @@ Files and folders in the root directory. For a map of all folders and important 
 - [`LICENSE`](./LICENSE) — MIT license.
 - [`README.tr.md`](./README.tr.md) — Turkish version of this README.
 - [`assets/`](./assets/) — Images used by the README and the repository's social preview.
-- [`scripts/`](./scripts/) — This repo's own tools; not templates, not copied.
+- [`scripts/`](./scripts/) — This repo's own tools and optional global-skill helpers; not templates, not copied into target projects.
     - [`check.sh`](./scripts/check.sh) — Integrity test; run it with `bash scripts/check.sh`.
+    - [`install-skill.sh`](./scripts/install-skill.sh) / [`install-skill.ps1`](./scripts/install-skill.ps1) — Clone this repo as a global agent skill and link existing agent folders.
+    - [`check-update.sh`](./scripts/check-update.sh) / [`check-update.ps1`](./scripts/check-update.ps1) — Read-only release check; never pulls.
 - [`.github/`](./.github/) — GitHub settings.
     - [`workflows/check.yml`](./.github/workflows/check.yml) — CI that runs `scripts/check.sh` on every PR and on every push to `main`.
 - [`docs/`](./docs/) — All working documents and rules.

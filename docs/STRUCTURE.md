@@ -22,7 +22,7 @@
 - .githooks/             # Versioned Git hooks (pre-commit, pre-push); enabled by install
 - .github/               # GitHub configuration
     - workflows/         # GitHub Actions CI: runs gitleaks + scripts/check.sh on PR/push
-- scripts/               # Repo's own tooling (not copied as a template)
+- scripts/               # Repo tooling + optional global skill install/update helpers (not copied)
 - docs/                  # Working documents: tasks, questions, decisions, notes, layout map
     - archive/           # (optional, grows over time) Monthly/yearly archives (not read on startup)
         - todo.done/     # Monthly archives when TODO.DONE.md exceeds 15 items (YYYY-MM.md)
@@ -58,6 +58,8 @@
         - check.yml                # CI: runs gitleaks secret scan + scripts/check.sh
 - scripts/
     - check.sh                     # Integrity test: links, install, hooks, features index, attributes, tags
+    - install-skill.sh / .ps1      # Clone as a global agent skill; link existing agent folders
+    - check-update.sh / .ps1       # Read-only release check; never pulls
 - docs/
     - TODO.md                      # Entry gate: Context Anchor + Quick Inbox + Active Sprint
     - ASK.md                       # Open questions, autonomous decisions, and Decided gate
