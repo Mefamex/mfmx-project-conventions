@@ -16,6 +16,8 @@ param(
     [int]$TimeoutSec = 5
 )
 
+$PSNativeCommandUseErrorActionPreference = $false
+
 $changelog = 'https://github.com/Mefamex/mfmx-project-conventions/blob/main/CHANGELOG.md'
 
 if (-not (Test-Path (Join-Path $Target '.git'))) {
@@ -23,11 +25,15 @@ if (-not (Test-Path (Join-Path $Target '.git'))) {
     Write-Host 'Skipping update check.'
     exit 0
 }
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Host 'git not found; skipping update check.'
+    exit 0
+}
 
 function Test-Newer([string]$a, [string]$b) {
     if ($b -eq 'none') { return $true }
-    $av = ($a -replace '^v', '' -split '\.') | ForEach-Object { [int]$_ }
-    $bv = ($b -replace '^v', '' -split '\.') | ForEach-Object { [int]$_ }
+    $av = (($a -replace '^v', '') -split '\.') | ForEach-Object { [int]$_ }
+    $bv = (($b -replace '^v', '') -split '\.') | ForEach-Object { [int]$_ }
     for ($i = 0; $i -lt [Math]::Max($av.Count, $bv.Count); $i++) {
         $x = if ($i -lt $av.Count) { $av[$i] } else { 0 }
         $y = if ($i -lt $bv.Count) { $bv[$i] } else { 0 }
@@ -62,18 +68,25 @@ try {
     $env:GIT_TERMINAL_PROMPT = '0'
     $tmp = [System.IO.Path]::GetTempFileName()
     $err = "$tmp.err"
-    $proc = Start-Process -FilePath 'git' `
-        -ArgumentList @('ls-remote', '--tags', '--refs', 'origin', 'v*') `
-        -RedirectStandardOutput $tmp -RedirectStandardError $err `
-        -NoNewWindow -PassThru
+    $proc = $null
+    try {
+        $proc = Start-Process -FilePath 'git' `
+            -ArgumentList @('ls-remote', '--tags', '--refs', 'origin', 'v*') `
+            -RedirectStandardOutput $tmp -RedirectStandardError $err `
+            -NoNewWindow -PassThru
+    }
+    catch {
+        Write-Host '    Could not start git; skipping.'
+        exit 0
+    }
 
     if (-not $proc.WaitForExit($TimeoutSec * 1000)) {
-        try { $proc.Kill() } catch { }
+        try { & taskkill.exe /PID $proc.Id /T /F *> $null } catch { }
         Write-Host '    Remote check timed out; skipping.'
         exit 0
     }
 
-    $lines = @(Get-Content $tmp -ErrorAction SilentlyContinue)
+    $lines = @(Get-Content $tmp -Encoding ASCII -ErrorAction SilentlyContinue)
     if (-not $lines) {
         Write-Host '    Could not reach the remote (offline?); skipping.'
         exit 0

@@ -21,6 +21,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    throw 'git is not installed or not on PATH.'
+}
 
 $agentDirs = @(
     (Join-Path $HOME '.claude/skills'),
