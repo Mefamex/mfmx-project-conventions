@@ -94,7 +94,10 @@ try {
         Assert-True (Test-Path $link) "install did not create $link"
         $item = Get-Item $link -Force
         Assert-True ($item.LinkType -eq 'Junction') "$link is not a junction (LinkType=$($item.LinkType))"
-        Assert-True ((Resolve-Path $link).Path -eq (Resolve-Path $target).Path) "$link points to the wrong target"
+        $probe = "probe-$([guid]::NewGuid().ToString('N')).txt"
+        Set-Content -Path (Join-Path $target $probe) -Value 'probe' -Encoding ASCII
+        Assert-True (Test-Path (Join-Path $link $probe)) "$link does not resolve to the target"
+        Remove-Item (Join-Path $target $probe) -Force
     }
 
     $second = Invoke-ChildScript $installScript $common
