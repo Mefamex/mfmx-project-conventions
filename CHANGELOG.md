@@ -13,6 +13,16 @@
 
 ---
 
+## 2026-12-13 | v3.1.0 | Global skill install/update helpers and portable SKILL.md
+
+- **Global skill install (PR #13) :** New `scripts/install-skill.sh` / `install-skill.ps1` clone this repo into `~/.agents/skills/mfmx-project-conventions` and link only agent skill folders that already exist (`~/.claude`, `~/.gemini`, `~/.codex`, `~/.copilot`, `~/.cline`, `~/.pi`, `~/.qwen`, `~/.config/opencode`). Idempotent, `--dry-run` supported, and it never overwrites an existing clone, plain copy, or foreign link. Windows uses native PowerShell and directory junctions (no WSL or Git Bash).
+- **Read-only update check (PR #13) :** New `scripts/check-update.sh` / `check-update.ps1` compare the local tag/HEAD (`git describe --tags --dirty`) with the latest remote release tag. They never pull, exit cleanly when offline, on timeout, or when the target is not a Git clone, and print the version, CHANGELOG link, manual `git pull --ff-only` command, and the new-session note when an update exists.
+- **Task runner shortcuts :** `make skill-install`, `make skill-check-update`, and the matching `just` recipes (Unix bash, Windows PowerShell).
+- **Offline-safe flow kept :** `SKILL.md` still forbids automatic network checks at session start. The update check runs only at bootstrap or on request, and an update always needs approval plus a new session to take effect.
+- **Portable `SKILL.md` source note (PR #12) :** Version information now points to `CHANGELOG.md` instead of a pinned version, and the template location is explained for both a full clone and a copied `SKILL.md`.
+- **Docs and CI :** README section 4.1 (both languages) documents the canonical path, symlink pattern, helper scripts, Windows note, and update flow; `docs/STRUCTURE.md` maps the new files. `scripts/check.sh` now checks executable bits, `bash -n`, optional `shellcheck`, an isolated-HOME `--dry-run`, and a non-git update check.
+- **How to update :** `git -C ~/.agents/skills/mfmx-project-conventions pull --ff-only` (or `git pull --ff-only` in your manual clone), then start a new agent session.
+
 ## 2026-12-12 | v3.0.1 | Better AI setup prompt and SKILL.md fixes
 
 - **AI setup prompt (README 4.3) :** Rewritten as six steps: read, analyze, propose and wait, apply, make it permanent, verify. The agent now saves the conventions to the project's own instruction file (`AGENTS.md`, `CLAUDE.md`, etc.), so they still apply in later sessions without the skill installed. It also merges into existing files instead of overwriting them, uses the real templates, removes sample content, and does not commit or push without approval. `README.tr.md` has the same prompt in Turkish.
