@@ -43,6 +43,24 @@ install:
     @Write-Host "==> Installing dependencies..."
     # [Add install command: uv sync / pnpm install / go mod download]
 
+# Install this repo as a global agent skill and link existing agent folders
+[unix]
+skill-install:
+    @bash scripts/install-skill.sh
+
+[windows]
+skill-install:
+    @powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/install-skill.ps1
+
+# Check for a newer skill release (read-only; never pulls)
+[unix]
+skill-check-update:
+    @bash scripts/check-update.sh
+
+[windows]
+skill-check-update:
+    @powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/check-update.ps1
+
 # Remove environment and perform a clean reinstall
 reinstall: remove install
     @echo "==> Clean reinstall complete."

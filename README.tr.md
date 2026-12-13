@@ -69,17 +69,39 @@ Dosyaların bir iş döngüsü içinde birbirine bağlanışı (iş bitince sır
 
 ### 4.1. Global Agent Skill Olarak Kurulum (Önerilen)
 
-Bu repoyu ajanınızın global skills klasörüne klonladığınızda [`SKILL.md`](./SKILL.md) ve tüm şablonlar her projede otomatik görünür; kuralları her repoya kopyalamanız gerekmez ve `/init` çalıştırıldığında kurallarınız ezilmez:
+Bu repoyu ajanınızın global skills klasörüne klonladığınızda [`SKILL.md`](./SKILL.md) ve tüm şablonlar her projede otomatik görünür; kuralları her repoya kopyalamanız gerekmez ve `/init` çalıştırıldığında kurallarınız ezilmez.
+
+Kanonik konum `~/.agents/skills/mfmx-project-conventions`; yalnızca kendi klasörünü okuyan ajanlar için symlink oluşturulur:
 
 ```bash
-# Kullandığınız AI ajanının global skills dizinine klonlayın:
-git clone https://github.com/Mefamex/mfmx-project-conventions.git ~/.claude/skills/mfmx-project-conventions
-# veya ~/.gemini/config/skills/mfmx-project-conventions
-# veya ~/.config/opencode/skills/mfmx-project-conventions
-
-# İstediğiniz zaman güncelleyin (oturum başında otomatik ağ kontrolü yapmaz; offline-safe):
-git -C ~/.claude/skills/mfmx-project-conventions pull --ff-only
+git clone https://github.com/Mefamex/mfmx-project-conventions.git ~/.agents/skills/mfmx-project-conventions
+ln -sfn ~/.agents/skills/mfmx-project-conventions ~/.claude/skills/mfmx-project-conventions
+# var olan klasörler için tekrarlayın: ~/.gemini/config/skills, ~/.codex/skills,
+# ~/.copilot/skills, ~/.cline/skills, ~/.pi/agent/skills, ~/.qwen/skills,
+# ~/.config/opencode/skills
 ```
+
+Ya da yardımcı script halletsin (yalnızca zaten var olan ajan klasörlerini bağlar, üzerine yazmaz):
+
+```bash
+scripts/install-skill.sh --dry-run   # önce planı göster
+scripts/install-skill.sh             # klonla + bağla
+just skill-install                  # görev çalıştırıcısıyla aynısı
+```
+
+Yeni sürüm var mı, kurulum sırasında veya istediğinizde kontrol edin (salt okunur, asla pull yapmaz):
+
+```bash
+scripts/check-update.sh              # veya: just skill-check-update
+```
+
+Güncelleme varsa elle uygulayın ve yeni bir ajan oturumu başlatın (yüklü skill oturum ortasında yenilenmez):
+
+```bash
+git -C ~/.agents/skills/mfmx-project-conventions pull --ff-only
+```
+
+> **Windows:** `just skill-install` ve `just skill-check-update` yerel PowerShell recipe'leri çalıştırır (WSL veya Git Bash gerekmez) ve symlink yerine dizin junction kullanır.
 
 ### 4.2. Modüler Manuel Kurulum (Önce Çekirdek, Gerektikçe Opsiyoneller)
 
@@ -201,8 +223,10 @@ Ana dizindeki dosya ve klasörler. Tüm klasörlerin ve önemli dosyaların hari
 - [`.gitattributes`](./.gitattributes) — Çapraz platform satır sonu (`eol=lf` varsayılanı, Windows betikleri CRLF), binary koruması ve `merge=union`.
 - [`.githooks/`](./.githooks/) — Versiyonlanan Git hook'ları (`pre-commit`, `pre-push`); `make install` ile `core.hooksPath` üzerinden etkinleşir.
 - [`LICENSE`](./LICENSE) — MIT lisansı.
-- [`scripts/`](./scripts/) — Bu reponun kendi araçları; şablon değildir, kopyalanmaz.
+- [`scripts/`](./scripts/) — Bu reponun kendi araçları ve isteğe bağlı global skill yardımcıları; şablon değildir, hedef projelere kopyalanmaz.
     - [`check.sh`](./scripts/check.sh) — Bütünlük testi; `bash scripts/check.sh` ile çalışır.
+    - [`install-skill.sh`](./scripts/install-skill.sh) / [`install-skill.ps1`](./scripts/install-skill.ps1) — Bu repoyu global ajan skill'i olarak klonlar ve var olan ajan klasörlerini bağlar.
+    - [`check-update.sh`](./scripts/check-update.sh) / [`check-update.ps1`](./scripts/check-update.ps1) — Salt okunur sürüm kontrolü; asla pull yapmaz.
 - [`.github/`](./.github/) — GitHub ayarları.
     - [`workflows/check.yml`](./.github/workflows/check.yml) — Her PR'da ve `main`'e push'ta `scripts/check.sh`'i çalıştıran CI.
 - [`docs/`](./docs/) — Tüm çalışma belgeleri ve kurallar.

@@ -140,5 +140,17 @@ light=""
 for t in $(git tag); do [ "$(git cat-file -t "$t")" = tag ] || light="$light $t"; done
 if [ -z "$light" ]; then ok "all tags are annotated"; else ko "lightweight tags:$light"; fi
 
+echo "== 8. Skill helper scripts (scripts/*.sh)"
+for s in scripts/install-skill.sh scripts/check-update.sh; do
+    if [ -x "$s" ] && bash -n "$s"; then ok "$s executable and valid syntax"; else ko "$s not executable or invalid syntax"; fi
+    if command -v shellcheck >/dev/null 2>&1; then
+        if shellcheck -S warning "$s"; then ok "$s shellcheck"; else ko "$s shellcheck"; fi
+    fi
+done
+T="$TMP/skill-home"; mkdir -p "$T/.claude/skills"
+if HOME="$T" bash scripts/install-skill.sh --dry-run >/dev/null 2>&1; then ok "install-skill --dry-run (isolated HOME)"; else ko "install-skill --dry-run failed"; fi
+if [ -e "$T/.claude/skills/mfmx-project-conventions" ]; then ko "install-skill changed files during --dry-run"; else ok "install-skill --dry-run changed nothing"; fi
+if MFMX_SKILL_DIR="$TMP/not-a-clone" bash scripts/check-update.sh >/dev/null 2>&1; then ok "check-update on a non-git dir exits cleanly"; else ko "check-update on a non-git dir did not exit cleanly"; fi
+
 echo "== RESULT: $pass PASS, $fail FAIL"
 [ "$fail" -eq 0 ]

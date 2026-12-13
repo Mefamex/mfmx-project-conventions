@@ -20,7 +20,7 @@
 # =============================================================================
 
 .DEFAULT_GOAL := help
-.PHONY: help install reinstall update run dev lint test verify build clean remove
+.PHONY: help install reinstall update run dev lint test verify build clean remove skill-install skill-check-update
 
 help: ## List available commands and descriptions
 	@echo "Usage: make [target]"
@@ -41,6 +41,12 @@ install: ## Install dependencies, copy local templates, and enable Git hooks
 
 reinstall: remove install ## Remove environment and perform a clean reinstall
 	@echo "==> Clean reinstall complete."
+
+skill-install: ## Install this repo as a global agent skill and link existing agent folders
+	@bash scripts/install-skill.sh
+
+skill-check-update: ## Check for a newer skill release (read-only; never pulls)
+	@bash scripts/check-update.sh
 
 update: ## Update dependencies to latest compatible versions
 	@echo "==> Updating dependencies..."
