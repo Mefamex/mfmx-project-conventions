@@ -8,12 +8,12 @@
 .PARAMETER Target
     Skill clone. Default: ~/.agents/skills/mfmx-project-conventions
 .PARAMETER TimeoutSec
-    Network timeout in seconds. Default: 5
+    Network timeout in seconds. Default: 20
 #>
 [CmdletBinding()]
 param(
     [string]$Target = (Join-Path $HOME '.agents/skills/mfmx-project-conventions'),
-    [int]$TimeoutSec = 5
+    [int]$TimeoutSec = 20
 )
 
 $PSNativeCommandUseErrorActionPreference = $false

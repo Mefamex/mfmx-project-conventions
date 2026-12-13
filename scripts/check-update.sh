@@ -4,12 +4,12 @@
 #
 # USAGE   : scripts/check-update.sh
 # SAFE    : read-only; never runs git pull or changes the working tree.
-# ENV     : MFMX_SKILL_DIR, MFMX_UPDATE_TIMEOUT (seconds, default 5)
+# ENV     : MFMX_SKILL_DIR, MFMX_UPDATE_TIMEOUT (seconds, default 20)
 # =============================================================================
 set -uo pipefail
 
 TARGET="${MFMX_SKILL_DIR:-$HOME/.agents/skills/mfmx-project-conventions}"
-TIMEOUT_SEC="${MFMX_UPDATE_TIMEOUT:-5}"
+TIMEOUT_SEC="${MFMX_UPDATE_TIMEOUT:-20}"
 CHANGELOG_URL="https://github.com/Mefamex/mfmx-project-conventions/blob/main/CHANGELOG.md"
 
 if [ ! -d "$TARGET/.git" ]; then
