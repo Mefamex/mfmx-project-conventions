@@ -34,7 +34,9 @@ function Assert-True {
 
 function Invoke-ChildScript {
     param([string]$Script, [string[]]$Arguments = @())
-    $output = & $shellExe -NoProfile -ExecutionPolicy Bypass -File $Script @Arguments 2>&1
+    # Do not merge stderr (2>&1): in Windows PowerShell 5.1 native stderr becomes an
+    # ErrorRecord and $ErrorActionPreference = 'Stop' would abort the smoke test.
+    $output = & $shellExe -NoProfile -ExecutionPolicy Bypass -File $Script @Arguments
     [pscustomobject]@{
         Output   = ($output | Out-String)
         ExitCode = $LASTEXITCODE
