@@ -72,6 +72,7 @@ try {
     try {
         $proc = Start-Process -FilePath 'git' `
             -ArgumentList @('ls-remote', '--tags', '--refs', 'origin', 'v*') `
+            -WorkingDirectory $Target `
             -RedirectStandardOutput $tmp -RedirectStandardError $err `
             -NoNewWindow -PassThru
     }
