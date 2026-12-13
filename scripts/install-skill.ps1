@@ -63,17 +63,22 @@ $agentDirs = @(
     (Join-Path $AgentHome '.config/opencode/skills')
 )
 
+function Get-NormalizedPath {
+    param([string]$Path)
+    if (-not $Path) { return '' }
+    $clean = $Path -replace '^\\\\\?\\', ''
+    return [System.IO.Path]::GetFullPath($clean).TrimEnd('\')
+}
+
 $status = 0
 foreach ($dir in $agentDirs) {
     if (-not (Test-Path $dir -PathType Container)) { continue }
     $link = Join-Path $dir 'mfmx-project-conventions'
 
     if (Test-Path $link) {
-        $resolved = $null
-        $targetResolved = $null
-        try { $resolved = (Resolve-Path $link).Path } catch { }
-        try { $targetResolved = (Resolve-Path $Target).Path } catch { }
-        if ($resolved -and $targetResolved -and $resolved -eq $targetResolved) {
+        $item = Get-Item $link -Force
+        $linkTarget = if ($item.LinkType -eq 'Junction') { @($item.Target)[0] } else { $null }
+        if ($linkTarget -and (Get-NormalizedPath $linkTarget) -eq (Get-NormalizedPath $Target)) {
             Write-Host "==> OK (already linked): $link"
         }
         else {
