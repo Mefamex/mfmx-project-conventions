@@ -13,6 +13,14 @@
 
 ---
 
+## 2026-12-13 | v3.1.1 | Windows PowerShell junction fix and windows-latest CI
+
+- **Windows CI (`windows-latest`) :** `.github/workflows/check.yml` now has a `windows-scripts` job that runs the PowerShell smoke test under both Windows PowerShell 5.1 and PowerShell 7. The existing Linux job is unchanged.
+- **Windows smoke test :** `.github/scripts/windows-smoke.ps1` parses `scripts/*.ps1`, tests `install-skill.ps1` (dry run, local clone, NTFS junction, idempotent second run), and tests `check-update.ps1` offline against a non-git folder and a local bare remote with annotated tags (`Up to date` and `UPDATE AVAILABLE`).
+- **Fix (Windows PowerShell 5.1) :** `install-skill.ps1` compared junction targets with `Resolve-Path`, which does not dereference junctions in 5.1, so a second run reported a false "wrong target". It now compares normalized junction targets, and the smoke test verifies the junction with a probe file.
+- **Testability :** `install-skill.ps1` accepts `-AgentHome` (default `$HOME`), and `check-update.ps1` passes `-WorkingDirectory` to `Start-Process`.
+- **How to update :** `git -C ~/.agents/skills/mfmx-project-conventions pull --ff-only`, then start a new agent session.
+
 ## 2026-12-13 | v3.1.0 | Global skill install/update helpers and portable SKILL.md
 
 - **Global skill install (PR #13) :** New `scripts/install-skill.sh` / `install-skill.ps1` clone this repo into `~/.agents/skills/mfmx-project-conventions` and link only agent skill folders that already exist (`~/.claude`, `~/.gemini`, `~/.codex`, `~/.copilot`, `~/.cline`, `~/.pi`, `~/.qwen`, `~/.config/opencode`). Idempotent, `--dry-run` supported, and it never overwrites an existing clone, plain copy, or foreign link. Windows uses native PowerShell and directory junctions (no WSL or Git Bash).
