@@ -9,8 +9,10 @@ description: Lightweight, modular disk-memory protocol and engineering conventio
 > **Best Fit:** Solo developers and small teams (1–3 people) running multi-week or multi-month projects with AI coding agents (Claude Code, OpenCode, Antigravity, Cursor, etc.).  
 > **Not For:** 2-day hackathons, tiny one-off scripts (use plain code + README), or 15+ person teams already running Jira/Linear + mature CI/CD workflows.
 
-Source repository: `https://github.com/Mefamex/mfmx-project-conventions`  
-All full templates and rule documents live alongside this `SKILL.md` in the same repository directory. Keeping rules in a global Skill avoids overwriting project-level `AGENTS.md` / `CLAUDE.md` files (e.g. when `/init` runs) and lets you update conventions across all projects with a single `git pull`.
+- **Source repository:** `https://github.com/Mefamex/mfmx-project-conventions`
+- **Version and changes:** tracked in [`CHANGELOG.md`](./CHANGELOG.md), not pinned here, so this file cannot go stale.
+- **Templates and rule documents:** live alongside this `SKILL.md` when the repository is cloned as the skill. If only `SKILL.md` was copied, read them from the source repository or from the user's local clone.
+- Keeping rules in a global Skill avoids overwriting project-level `AGENTS.md` / `CLAUDE.md` files (e.g. when `/init` runs) and lets you update conventions across all projects cleanly.
 
 ---
 
@@ -69,6 +71,6 @@ Do **not** dump every file into a small project. Start with the **Core**, and en
 
 1. Inspect the project stack, OS/CI environment, and existing docs/task runner.
 2. Propose the **Core** files plus only the **Optional** modules that fit the project's size; get user approval before creating files.
-3. Adapt templates from this repository to the project's language and stack (never leave empty template targets pretending to pass).
+3. Adapt templates from this repository (or the local clone the user points to) to the project's language and stack (never leave empty template targets pretending to pass).
 4. Run the task runner's help and `verify` commands and show real output.
 5. Make atomic commits; ask for approval before pushing.
